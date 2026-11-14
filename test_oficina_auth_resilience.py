@@ -61,6 +61,24 @@ class TestOficinaAuthResilience(unittest.TestCase):
             self.assertEqual(oficina_resp.status, 200)
             self.assertIn('Test', content)
 
+    def test_modo_estricto_produccion_falla_cerrado_sin_secretos_y_chat_cookie_httponly(self):
+        strict_cfg = rutina_server.cargar_config_auth({'ENVIRONMENT': 'production'})
+        self.assertTrue(strict_cfg['strict'])
+        self.assertEqual(strict_cfg['OFICINA_PASSWORD'], '')
+        self.assertEqual(strict_cfg['OFICINA_SESSION_SECRET'], '')
+        self.assertEqual(strict_cfg['CHAT_PASSWORD'], '')
+        self.assertEqual(strict_cfg['CHAT_SESSION_SECRET'], '')
+
+        conn = http.client.HTTPConnection('127.0.0.1', self.port)
+        conn.request('POST', '/api/chat-login', 'password=2799706', {'Content-Type': 'application/x-www-form-urlencoded'})
+        chat_resp = conn.getresponse()
+        chat_resp.read()
+        self.assertEqual(chat_resp.status, 200)
+        set_cookie = chat_resp.getheader('Set-Cookie', '')
+        self.assertIn('chat_session=', set_cookie)
+        self.assertIn('HttpOnly', set_cookie)
+        conn.close()
+
 
 if __name__ == '__main__':
     unittest.main()

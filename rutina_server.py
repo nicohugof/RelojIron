@@ -21,6 +21,15 @@ PORT = 8090
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 TZ = ZoneInfo('America/Santiago')
 PLANTILLA_RUTINA = 'PREPARACION\n\nCALENTAMIENTO\n\nPIERNAS\n\nELONGACION\n\nCORE\n\nPOSTURAS\n\nSUPER SET\n\nELONGACION\n'
+HORARIOS_HABITUALES = {
+    0: (('PM', '19:30'),),
+    1: (('AM', '07:00'), ('PM', '19:30')),
+    2: (('PM', '19:30'),),
+    3: (('AM', '07:00'), ('PM', '19:30')),
+    4: (('PM', '19:30'),),
+    5: (),
+    6: (),
+}
 
 # Carga defensiva del archivo de entorno en producción o local si no fueron exportadas
 def _cargar_env_archivo():
@@ -171,19 +180,58 @@ def obtener_antigravity_status():
 # verificación es siempre acá, del lado del servidor — el HTML nunca sabe
 # la clave real.
 DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', '')
-OFICINA_PASSWORD = os.environ.get('OFICINA_PASSWORD') or DASHBOARD_PASSWORD or os.environ.get('CHAT_PASSWORD', '2799706')
-OFICINA_SESSION_SECRET = os.environ.get('OFICINA_SESSION_SECRET') or os.environ.get('SESSION_SECRET') or os.environ.get('CHAT_SESSION_SECRET') or 'ironcross-oficina-secret-2799706'
 OFICINA_COOKIE = 'oficina_session'
 OFICINA_SESION_SEGUNDOS = int(os.environ.get('OFICINA_SESION_SEGUNDOS', 60 * 60 * 8))  # 8 horas por turno
-
-# Candado específico de la pestaña ASISTENTE (Chat con Nicola OS)
-CHAT_PASSWORD = os.environ.get('CHAT_PASSWORD', '2799706')
 CHAT_COOKIE = 'chat_session'
-CHAT_SESSION_SECRET = os.environ.get('CHAT_SESSION_SECRET') or OFICINA_SESSION_SECRET or 'ironcross-chat-secret-2799706'
 CHAT_SESION_SEGUNDOS = 60 * 60 * 24 * 30  # 30 dias
 
 
+def _es_modo_estricto(env=None):
+    source = os.environ if env is None else env
+    return (
+        source.get('ENVIRONMENT', '').strip().lower() == 'production'
+        or source.get('RELOJIRON_STRICT_AUTH', '').strip() == '1'
+    )
+
+
+def cargar_config_auth(env=None):
+    source = os.environ if env is None else env
+    strict = _es_modo_estricto(source)
+    dash_pw = source.get('DASHBOARD_PASSWORD', '').strip()
+    chat_pw = source.get('CHAT_PASSWORD', '').strip() or ('' if strict else '2799706')
+    oficina_pw = source.get('OFICINA_PASSWORD', '').strip() or dash_pw or ('' if strict else (chat_pw or '2799706'))
+    oficina_secret = (
+        source.get('OFICINA_SESSION_SECRET', '').strip()
+        or source.get('SESSION_SECRET', '').strip()
+        or source.get('CHAT_SESSION_SECRET', '').strip()
+        or ('' if strict else 'ironcross-oficina-secret-2799706')
+    )
+    chat_secret = (
+        source.get('CHAT_SESSION_SECRET', '').strip()
+        or oficina_secret
+        or ('' if strict else 'ironcross-chat-secret-2799706')
+    )
+    return {
+        'strict': strict,
+        'DASHBOARD_PASSWORD': dash_pw,
+        'OFICINA_PASSWORD': oficina_pw,
+        'OFICINA_SESSION_SECRET': oficina_secret,
+        'CHAT_PASSWORD': chat_pw,
+        'CHAT_SESSION_SECRET': chat_secret,
+    }
+
+
+_AUTH_CFG = cargar_config_auth()
+DASHBOARD_PASSWORD = _AUTH_CFG['DASHBOARD_PASSWORD']
+OFICINA_PASSWORD = _AUTH_CFG['OFICINA_PASSWORD']
+OFICINA_SESSION_SECRET = _AUTH_CFG['OFICINA_SESSION_SECRET']
+CHAT_PASSWORD = _AUTH_CFG['CHAT_PASSWORD']
+CHAT_SESSION_SECRET = _AUTH_CFG['CHAT_SESSION_SECRET']
+
+
 def crear_token_oficina():
+    if not OFICINA_SESSION_SECRET:
+        raise ValueError('OFICINA_SESSION_SECRET no configurado')
     expira = int(time.time()) + OFICINA_SESION_SEGUNDOS
     payload = str(expira)
     firma = hmac.new(OFICINA_SESSION_SECRET.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256).hexdigest()
@@ -204,6 +252,8 @@ def token_oficina_valido(token):
 
 
 def crear_token_chat():
+    if not CHAT_SESSION_SECRET:
+        raise ValueError('CHAT_SESSION_SECRET no configurado')
     expira = int(time.time()) + CHAT_SESION_SEGUNDOS
     payload = str(expira)
     firma = hmac.new(CHAT_SESSION_SECRET.encode('utf-8'), payload.encode('utf-8'), hashlib.sha256).hexdigest()
@@ -272,9 +322,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   <form id="jornadaForm" method="GET" action="/rutina">
     <input type="hidden" name="fecha" value="{fecha}">
     <select name="jornada">
-      <option value="" {seleccion_sin_jornada}>Última / histórica</option>
-      <option value="AM" {seleccion_am}>AM</option>
-      <option value="PM" {seleccion_pm}>PM</option>
+      {opciones_jornada}
     </select>
     <button type="submit">ABRIR</button>
   </form>
@@ -296,6 +344,15 @@ def hoy():
 
 def maniana():
     return (datetime.now(TZ).date() + timedelta(days=1)).isoformat()
+
+
+def jornadas_regulares(fecha):
+    """Jornadas regulares para una fecha ISO, sin incluir excepciones guardadas."""
+    try:
+        dia_semana = datetime.strptime(fecha, '%Y-%m-%d').weekday()
+    except (TypeError, ValueError):
+        return ()
+    return tuple(jornada for jornada, _hora in HORARIOS_HABITUALES.get(dia_semana, ()))
 
 
 class PanelError(Exception):
@@ -560,6 +617,33 @@ def _personal_error_message(status):
     }.get(status, 'No se pudo completar la operación en el panel.')
 
 
+def _personal_panel_error(err):
+    status = err.status if 400 <= err.status < 600 else 502
+    if status == 403 and err.detail:
+        try:
+            parsed = json.loads(err.detail)
+        except (ValueError, TypeError):
+            parsed = None
+        if isinstance(parsed, dict) and parsed.get('bloqueadoPorMembresia') is True:
+            membresia = parsed.get('membresia')
+            safe_membresia = None
+            etiqueta = 'bloqueada'
+            if isinstance(membresia, dict):
+                etiqueta = str(membresia.get('etiqueta') or membresia.get('estado') or 'bloqueada')[:40]
+                safe_membresia = {
+                    'estado': str(membresia.get('estado') or 'sin_plan')[:30],
+                    'etiqueta': etiqueta,
+                    'accesoEntrenamiento': False,
+                }
+            return status, {
+                'ok': False,
+                'error': 'Membresía {0}: el alumno no está habilitado para entrenamientos nuevos.'.format(etiqueta),
+                'bloqueadoPorMembresia': True,
+                **({'membresia': safe_membresia} if safe_membresia else {}),
+            }
+    return status, {'ok': False, 'error': _personal_error_message(status)}
+
+
 def _hoy_post_invalido(alumno_id, accion):
     if not alumno_id or not alumno_id.isdigit():
         return 'ERROR|alumno_id invalido'
@@ -661,28 +745,61 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             jornada = qs.get('jornada', [None])[0]
             if not es_fecha_valida(fecha):
                 fecha = hoy()
-            if jornada not in ('AM', 'PM'):
+            if jornada not in (None, 'AM', 'PM', 'legacy'):
                 self.send_response(400)
                 self.end_headers()
                 return
+            jornada = jornada or 'legacy'
             try:
-                rutina = leer_rutina(fecha, jornada)
+                datos_actuales = leer_rutina_datos(fecha, jornada)
+                encontrada = bool(datos_actuales.get('encontrada', bool(datos_actuales.get('contenido', '').strip())))
+                if jornada == 'legacy' and not encontrada:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                if jornada in ('AM', 'PM') and jornada not in jornadas_regulares(fecha) and not encontrada:
+                    self.send_response(400)
+                    self.end_headers()
+                    return
+
+                legacy_encontrada = encontrada if jornada == 'legacy' else False
+                opciones = []
+                for candidato in ('AM', 'PM'):
+                    regular = candidato in jornadas_regulares(fecha)
+                    if candidato == jornada:
+                        candidato_encontrado = encontrada
+                    elif regular:
+                        candidato_encontrado = False
+                    else:
+                        datos = leer_rutina_datos(fecha, candidato)
+                        candidato_encontrado = bool(datos.get('encontrada', bool(datos.get('contenido', '').strip())))
+                    if regular or candidato_encontrado:
+                        etiqueta = candidato if regular else candidato + ' · excepción guardada'
+                        seleccionado = ' selected' if jornada == candidato else ''
+                        opciones.append('<option value="{0}"{1}>{2}</option>'.format(
+                            candidato, seleccionado, html.escape(etiqueta)))
+
+                if jornada != 'legacy':
+                    datos_legacy = leer_rutina_datos(fecha, 'legacy')
+                    legacy_encontrada = bool(datos_legacy.get('encontrada', bool(datos_legacy.get('contenido', '').strip())))
+                if legacy_encontrada:
+                    seleccionado = ' selected' if jornada == 'legacy' else ''
+                    opciones.insert(0, '<option value="legacy"{0}>Última / histórica · solo lectura</option>'.format(seleccionado))
             except PanelError:
                 self.send_response(502)
                 self.end_headers()
                 return
-            jornada_label = jornada or 'HISTÓRICA'
+            rutina = datos_actuales.get('contenido', '')
+            jornada_label = 'HISTÓRICA' if jornada == 'legacy' else jornada
             template_values = {
                 'fecha': fecha,
                 'rutina': html.escape(rutina),
                 'jornada_etiqueta': jornada_label,
-                'jornada_form': jornada or '',
-                'seleccion_sin_jornada': 'selected' if jornada is None else '',
-                'seleccion_am': 'selected' if jornada == 'AM' else '',
-                'seleccion_pm': 'selected' if jornada == 'PM' else '',
-                'aviso_legacy': '<div id="historialNotice">Vista histórica. Elige AM o PM y pulsa ABRIR antes de guardar.</div>' if jornada is None else '',
-                'solo_lectura': 'readonly' if jornada is None else '',
-                'guardar_deshabilitado': 'disabled' if jornada is None else '',
+                'jornada_form': 'legacy' if jornada == 'legacy' else jornada,
+                'opciones_jornada': ''.join(opciones),
+                'aviso_legacy': '<div id="historialNotice">Rutina histórica sin jornada · solo lectura. El original se conserva.</div>' if jornada == 'legacy' else '',
+                'solo_lectura': 'readonly' if jornada == 'legacy' else '',
+                'guardar_deshabilitado': 'disabled' if jornada == 'legacy' else '',
             }
             body = PAGE_TEMPLATE.format(**template_values).encode('utf-8')
             self.send_response(200)
@@ -756,7 +873,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 _responder_json(self, 401, {'ok': False, 'error': 'Sesión de Oficina requerida.'})
                 return
             action = qs.get('action', ['alumnos'])[0]
-            if action not in ('alumnos', 'historial'):
+            if action not in ('alumnos', 'historial', 'alumnos_personalizados', 'buscar_personalizados'):
                 _responder_json(self, 400, {'ok': False, 'error': 'Consulta no válida.'})
                 return
             params = {'action': action}
@@ -766,12 +883,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                     _responder_json(self, 400, {'ok': False, 'error': 'Alumno inválido.'})
                     return
                 params['alumnoId'] = alumno_id
+            elif action == 'buscar_personalizados':
+                query = qs.get('q', [''])[0].strip()
+                if len(query) < 2 or len(query) > 80:
+                    _responder_json(self, 400, {'ok': False, 'error': 'Escribe al menos dos caracteres para buscar.'})
+                    return
+                params['q'] = query
             try:
                 status, response = panel_request('GET', '/api/ipad/entrenamiento', params=params)
                 _responder_json(self, status, json.loads(response))
             except PanelError as e:
-                status = e.status if 400 <= e.status < 600 else 502
-                _responder_json(self, status, {'ok': False, 'error': _personal_error_message(status)})
+                status, payload_err = _personal_panel_error(e)
+                _responder_json(self, status, payload_err)
             except (ValueError, TypeError):
                 _responder_json(self, 502, {'ok': False, 'error': 'Respuesta inválida del panel.'})
         elif parsed.path == '/api/oficina-check':
@@ -929,6 +1052,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             es_valido_dash = bool(DASHBOARD_PASSWORD and hmac.compare_digest(password, DASHBOARD_PASSWORD))
 
             if es_valido_oficina or es_valido_chat or es_valido_dash:
+                if not OFICINA_SESSION_SECRET or not CHAT_SESSION_SECRET:
+                    _responder_json(self, 503, {'ok': False, 'error': 'Secretos de sesión no configurados.'})
+                    return
                 self.send_response(200)
                 token_oficina = crear_token_oficina()
                 cookie_oficina = '{}={}; Max-Age={}; Path=/; SameSite=Lax; HttpOnly'.format(
@@ -1044,7 +1170,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
             if not isinstance(payload, dict) or payload.get('action') not in (
                 'preparar_alumno', 'crear_y_iniciar', 'iniciar_rutina', 'editar_ejercicios_sesion', 'registrar_serie', 'finalizar_sesion',
-                'guardar_sesion_texto_libre'
+                'guardar_sesion_texto_libre', 'editar_sesion_texto_libre', 'inicializar_alumnos_personalizados', 'agregar_alumno_personalizado'
             ):
                 _responder_json(self, 400, {'ok': False, 'error': 'Acción no válida.'})
                 return
@@ -1052,8 +1178,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 status, response = panel_request('POST', '/api/ipad/entrenamiento', json_body=payload)
                 _responder_json(self, status, json.loads(response))
             except PanelError as e:
-                status = e.status if 400 <= e.status < 600 else 502
-                _responder_json(self, status, {'ok': False, 'error': _personal_error_message(status)})
+                status, payload_err = _personal_panel_error(e)
+                _responder_json(self, status, payload_err)
             except (ValueError, TypeError):
                 _responder_json(self, 502, {'ok': False, 'error': 'Respuesta inválida del panel.'})
         elif parsed.path == '/api/chat-login':
@@ -1061,10 +1187,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             raw = self.rfile.read(length).decode('utf-8')
             data = urllib.parse.parse_qs(raw)
             password = data.get('password', [''])[0]
-            if CHAT_PASSWORD and hmac.compare_digest(password, CHAT_PASSWORD):
+            if CHAT_PASSWORD and CHAT_SESSION_SECRET and hmac.compare_digest(password, CHAT_PASSWORD):
                 token = crear_token_chat()
                 self.send_response(200)
-                cookie = '{}={}; Max-Age={}; Path=/; SameSite=Lax'.format(
+                cookie = '{}={}; Max-Age={}; Path=/; SameSite=Lax; HttpOnly'.format(
                     CHAT_COOKIE, token, CHAT_SESION_SEGUNDOS
                 )
                 self.send_header('Set-Cookie', cookie)
@@ -1076,7 +1202,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
         elif parsed.path == '/api/chat-logout':
             self.send_response(200)
-            cookie = '{}=; Max-Age=0; Path=/; SameSite=Lax'.format(CHAT_COOKIE)
+            cookie = '{}=; Max-Age=0; Path=/; SameSite=Lax; HttpOnly'.format(CHAT_COOKIE)
             self.send_header('Set-Cookie', cookie)
             self.send_header('Content-Length', '2')
             self.end_headers()

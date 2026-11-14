@@ -41,6 +41,47 @@ class RutinaAmPmTest(unittest.TestCase):
         conn.close()
         return result
 
+    def test_horarios_regulares_exactos_no_incluyen_fin_de_semana(self):
+        self.assertEqual(rutina_server.jornadas_regulares('2026-10-26'), ('PM',))
+        self.assertEqual(rutina_server.jornadas_regulares('2026-10-27'), ('AM', 'PM'))
+        self.assertEqual(rutina_server.jornadas_regulares('2026-10-28'), ('PM',))
+        self.assertEqual(rutina_server.jornadas_regulares('2026-10-29'), ('AM', 'PM'))
+        self.assertEqual(rutina_server.jornadas_regulares('2026-10-30'), ('PM',))
+        self.assertEqual(rutina_server.jornadas_regulares('2026-10-31'), ())
+        self.assertEqual(rutina_server.jornadas_regulares('2026-11-01'), ())
+
+    @patch.object(rutina_server, 'leer_rutina_datos', return_value={
+        'fecha': '2026-10-26', 'jornada': 'AM', 'contenido': '', 'encontrada': False
+    })
+    def test_selector_secundario_rechaza_am_regular_en_lunes(self, read):
+        status, _body, _headers = self.request('GET', '/rutina?fecha=2026-10-26&jornada=AM')
+        self.assertEqual(status, 400)
+        read.assert_called_once_with('2026-10-26', 'AM')
+
+    @patch.object(rutina_server, 'leer_rutina_datos')
+    def test_selector_secundario_preserva_am_guardada_como_excepcion(self, read):
+        def routine(fecha, jornada):
+            found = jornada == 'AM'
+            return {'fecha': fecha, 'jornada': jornada,
+                    'contenido': 'RUTINA AM EXCEPCIONAL' if found else '', 'encontrada': found}
+        read.side_effect = routine
+        status, body, _headers = self.request('GET', '/rutina?fecha=2026-10-26&jornada=AM')
+        self.assertEqual(status, 200)
+        self.assertIn('<option value="AM" selected>AM · excepción guardada</option>', body)
+        self.assertIn('<option value="PM">PM</option>', body)
+        self.assertIn('RUTINA AM EXCEPCIONAL', body)
+
+    @patch.object(rutina_server, 'leer_rutina_datos', return_value={
+        'fecha': '2026-10-31', 'jornada': 'legacy', 'contenido': 'RUTINA HISTORICA', 'encontrada': True
+    })
+    def test_selector_historico_es_solo_lectura_y_no_habilita_guardado(self, _read):
+        status, body, _headers = self.request('GET', '/rutina?fecha=2026-10-31&jornada=legacy')
+        self.assertEqual(status, 200)
+        self.assertIn('Rutina histórica sin jornada · solo lectura', body)
+        self.assertIn('name="jornada" value="legacy"', body)
+        self.assertIn('textarea name="rutina" readonly', body)
+        self.assertIn('<button type="submit" disabled>', body)
+
     @patch.object(rutina_server, 'panel_request')
     def test_get_jornada_seleccionada_se_delega_y_expone_si_existe(self, panel):
         panel.return_value = (200, json.dumps({
@@ -183,15 +224,28 @@ class RutinaAmPmTest(unittest.TestCase):
         self.assertIn("diasGuardadosCache = guardados === null", source)
         self.assertIn('rutinaWeekDays', source)
         self.assertIn('rutinaCalendarOpen', source)
-        self.assertIn('function jornadaHabitualPorDia(dia, hora)', source)
-        self.assertIn('if (dia === 2 || dia === 4)', source)
-        self.assertIn('if (dia >= 1 && dia <= 5)', source)
+        self.assertIn('var HORARIOS_HABITUALES = {', source)
+        self.assertIn("1: [{ jornada: 'PM', hora: '19:30' }]", source)
+        self.assertIn("2: [{ jornada: 'AM', hora: '07:00' }, { jornada: 'PM', hora: '19:30' }]", source)
+        self.assertIn("3: [{ jornada: 'PM', hora: '19:30' }]", source)
+        self.assertIn("4: [{ jornada: 'AM', hora: '07:00' }, { jornada: 'PM', hora: '19:30' }]", source)
+        self.assertIn("5: [{ jornada: 'PM', hora: '19:30' }]", source)
+        self.assertIn('function jornadaRegularPorDia(dia, jornada)', source)
+        self.assertIn('function rutinaDiaRegular(fecha)', source)
+        self.assertIn('function siguienteFechaRegular(fecha)', source)
+        self.assertIn("if (!slots.length) { return 'PM'; }", source)
+        self.assertIn('no es una clase regular', source)
+        self.assertIn('rutinaWeekDay.exception', source)
+        self.assertIn('calendarDay.exception', source)
         self.assertIn("'&jornada=' + encodeURIComponent(jornadaSeleccionada)", source)
         self.assertIn("'&jornada=legacy'", source)
         self.assertIn('function cargarRutinaAntigua(fecha)', source)
         self.assertIn('rutinaText.readOnly = rutinaViendoLegacy', source)
-        self.assertIn('EDITAR COPIA AM', source)
-        self.assertIn('EDITAR COPIA PM', source)
+        self.assertIn('USAR COMO BASE · AM', source)
+        self.assertIn('USAR COMO BASE · PM', source)
+        self.assertNotIn('EDITAR COPIA AM', source)
+        self.assertNotIn('EDITAR COPIA PM', source)
+        self.assertIn('rutina histórica como base', source)
 
 
 if __name__ == '__main__':

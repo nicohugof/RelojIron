@@ -210,6 +210,8 @@
   .rutinaWeekDay { display: table-cell; height: 34px; line-height: 34px; text-align: center; vertical-align: middle; color: #B8B3A8; background: #141412; border: 1px solid #222; font-size: 11px; font-weight: bold; padding: 0 2px; }
   .rutinaWeekDay.active { color: #FFF; background: #C23B22; }
   .rutinaWeekDay.hasRoutine:after { content: ' •'; color: #F0C36D; }
+  .rutinaWeekDay.exception { border-style: dashed; border-color: #8B6C32; color: #F0C36D; }
+  .rutinaWeekDay.exception:before { content: 'E '; color: #F0C36D; }
   #rutinaCalendar { position: absolute; display: none; top: 116px; left: 12px; right: 12px; z-index: 60; padding: 8px; background: #141412; border: 1px solid #4A473F; box-shadow: 0 4px 14px #000; }
   #rutinaCalendarHead { display: table; width: 100%; table-layout: fixed; height: 38px; }
   #rutinaCalendarHead > div { display: table-cell; text-align: center; vertical-align: middle; color: #EDE9DF; font-weight: bold; }
@@ -220,6 +222,8 @@
   .calendarWeek div, .calendarDay { display: table-cell; height: 34px; line-height: 34px; text-align: center; color: #7A7568; font-size: 13px; }
   .calendarDay { color: #EDE9DF; background: #20201D; border: 1px solid #141412; }
   .calendarDay.hasRoutine { color: #F0C36D; font-weight: bold; }
+  .calendarDay.exception { position: relative; outline: 1px dashed #8B6C32; outline-offset: -3px; }
+  .calendarDay.exception:before { content: 'E'; position: absolute; top: 0; right: 2px; font-size: 8px; line-height: 10px; color: #F0C36D; }
   .calendarDay.selected { background: #C23B22; color: #FFF; }
   .calendarDay.disabled { color: #3A3830; background: transparent; }
   .calendarDay.empty { background: transparent; border: 0; }
@@ -1951,7 +1955,18 @@
   .personalMuted { color:#B8B3A8; font-size:14px; line-height:1.45; }
   .personalStudents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
   .personalStudentBtn, .personalBtn { min-height:58px; border:1px solid #51483A; border-radius:10px; background:#24211C; color:#FFF; font-weight:bold; padding:12px; font-size:17px; cursor:pointer; }
+  .personalStudentBtn.addCandidate { background:#1D2820; border-color:#42634A; }
+  .personalStudentBtn:disabled { opacity:.55; cursor:default; }
   .personalStudentBtn.active { border-color:#F0C36D; background:#4B3023; color:#FFE3A1; }
+  .personalStudentName { display:block; }
+  .personalStudentState { display:block; margin-top:5px; color:#B8B3A8; font-size:11px; letter-spacing:.35px; }
+  .personalStudentState.confirmed { color:#8ED39A; }
+  .personalStudentMembresia { display:inline-block; margin-top:5px; padding:2px 6px; border-radius:4px; font-size:10px; letter-spacing:.3px; background:#2B2923; color:#D0CABE; }
+  .personalStudentMembresia.ok { background:#1A3321; color:#8ED39A; }
+  .personalStudentMembresia.blocked { background:#451B18; color:#FCA5A5; }
+  .personalMembresiaBanner { margin:0 0 10px; padding:10px 12px; border:1px solid #C23B22; border-radius:8px; background:#2C1411; color:#FECACA; font-size:13px; font-weight:bold; line-height:1.4; }
+  .personalIdentitySummary { margin:-2px 0 12px; padding:8px 10px; border:1px solid #39362F; border-radius:8px; background:#171614; color:#D0CABE; font-size:13px; line-height:1.45; }
+  .personalIdentitySummary:empty { display:none; }
   .personalBtn { background:#A72E1D; border:0; }
   .personalBtn.secondary { background:#35332E; }
   .personalField { width:100%; min-height:52px; box-sizing:border-box; border:1px solid #4A473F; border-radius:8px; background:#0E0E0D; color:#FFF; padding:12px; font-size:17px; }
@@ -2295,8 +2310,8 @@
         <div id="rutinaSaveBtn" class="rutinaBtn">GUARDAR</div>
       </div>
       <div id="rutinaLegacyActionRow" style="display:none; position:absolute; left:16px; right:16px; bottom:10px; height:44px;">
-        <div id="rutinaLegacyCopyAmBtn" class="rutinaBtn" style="width:49%; background:#5A5030; margin-right:2%;">EDITAR COPIA AM</div>
-        <div id="rutinaLegacyCopyPmBtn" class="rutinaBtn" style="width:49%; background:#5A5030;">EDITAR COPIA PM</div>
+        <div id="rutinaLegacyCopyAmBtn" class="rutinaBtn" style="width:49%; background:#5A5030; margin-right:2%;">USAR COMO BASE · AM</div>
+        <div id="rutinaLegacyCopyPmBtn" class="rutinaBtn" style="width:49%; background:#5A5030;">USAR COMO BASE · PM</div>
       </div>
       <div id="rutinaStatus">&nbsp;</div>
     </div>
@@ -2343,8 +2358,14 @@
     <div class="personalTitle">Personalizado</div>
     <div id="personalStatus" class="personalStatus" role="status">Consultando padrón de alumnos…</div>
     <button id="personalLogin" class="personalBtn" type="button" style="display:none; margin-bottom:10px;">INICIAR SESIÓN DE OFICINA</button>
-    <input id="personalSearch" class="personalField" type="search" placeholder="Buscar alumno" aria-label="Buscar otro alumno" autocomplete="off">
+    <button id="personalAddStudent" class="personalBtn secondary" type="button" style="width:100%; margin-bottom:10px;">+ Agregar alumno personalizado</button>
+    <div id="personalSearchPanel" style="display:none;">
+      <input id="personalSearch" class="personalField" type="search" placeholder="Buscar en el padrón" aria-label="Buscar alumno en el padrón" autocomplete="off">
+      <div id="personalSearchResults" class="personalStudents" role="group" aria-label="Resultados de búsqueda" style="margin-top:8px;"></div>
+    </div>
     <div id="personalStudents" class="personalStudents" role="group" aria-label="Alumnos"></div>
+    <div id="personalIdentitySummary" class="personalIdentitySummary" role="status" aria-live="polite"></div>
+    <div id="personalMembresiaBanner" class="personalMembresiaBanner" style="display:none;" role="alert"></div>
     <div id="personalSelectedLabel" class="personalMuted">Selecciona un alumno de la lista.</div>
     <textarea id="personalText" class="personalField" maxlength="20000" placeholder="Escribe aquí el entrenamiento realizado…" aria-label="Contenido del entrenamiento" disabled></textarea>
     <div class="personalActions">
@@ -3888,10 +3909,27 @@
   var rutinaCalendarMonthIndex = 0;
   var hoyGlobal = null;
   var manianaGlobal = null;
+  var HORARIOS_HABITUALES = {
+    1: [{ jornada: 'PM', hora: '19:30' }],
+    2: [{ jornada: 'AM', hora: '07:00' }, { jornada: 'PM', hora: '19:30' }],
+    3: [{ jornada: 'PM', hora: '19:30' }],
+    4: [{ jornada: 'AM', hora: '07:00' }, { jornada: 'PM', hora: '19:30' }],
+    5: [{ jornada: 'PM', hora: '19:30' }]
+  };
+
+  function jornadaRegularPorDia(dia, jornada) {
+    var slots = HORARIOS_HABITUALES[dia] || [];
+    for (var i = 0; i < slots.length; i++) {
+      if (slots[i].jornada === jornada) { return true; }
+    }
+    return false;
+  }
+
   function jornadaHabitualPorDia(dia, hora) {
-    if (dia === 2 || dia === 4) { return hora < 12 ? 'AM' : 'PM'; }
-    if (dia >= 1 && dia <= 5) { return 'PM'; }
-    return hora < 12 ? 'AM' : 'PM';
+    var slots = HORARIOS_HABITUALES[dia] || [];
+    if (!slots.length) { return 'PM'; }
+    if (slots.length > 1 && hora < 12) { return 'AM'; }
+    return slots[slots.length - 1].jornada;
   }
 
   function jornadaInicial() {
@@ -3927,8 +3965,7 @@
     if (jornadaSeleccionada === jornada || !aceptarCambioRutina()) { return; }
     jornadaSeleccionada = jornada;
     if (fechaSeleccionada && !rutinaDiaConClase(fechaSeleccionada)) {
-      var alternativas = diasDeSemana(fechaLunes(fechaDesdeISO(fechaSeleccionada)));
-      if (alternativas.length) { fechaSeleccionada = fechaAISO(alternativas[0]); }
+      fechaSeleccionada = siguienteFechaRegular(fechaSeleccionada);
     }
     if (rutinaWeekStart && fechaSeleccionada) { rutinaWeekStart = fechaLunes(fechaDesdeISO(fechaSeleccionada)); }
     rutinaViendoLegacy = false;
@@ -3941,14 +3978,14 @@
   rutinaJornadaPM.addEventListener('click', function () { seleccionarJornada('PM'); }, false);
 
   function copiarHistoricoSinJornada(jornada) {
-    if (!rutinaLegacyEncontrada || !rutinaLegacyContenido || !window.confirm('Copiar esta rutina histórica al borrador ' + jornada + '? El original sin jornada se conservará.')) { return; }
+    if (!rutinaLegacyEncontrada || !rutinaLegacyContenido || !window.confirm('¿Usar esta rutina histórica como base para ' + jornada + '? El original se conservará sin cambios.')) { return; }
     jornadaSeleccionada = jornada;
     rutinaViendoLegacy = false;
     rutinaSinGuardar = true;
     rutinaText.value = rutinaLegacyContenido;
     pintarJornadas();
     fitRutinaText();
-    rutinaStatus.innerHTML = 'Copia editable en ' + jornada + ' · guarda para crear una rutina nueva; el original se conserva';
+    rutinaStatus.innerHTML = 'Borrador ' + jornada + ' basado en la rutina histórica · el original se conserva';
   }
 
   rutinaLegacyCopyAmBtn.addEventListener('click', function () { copiarHistoricoSinJornada('AM'); }, false);
@@ -3977,12 +4014,24 @@
     return inicio;
   }
 
+  function rutinaDiaRegular(fecha) {
+    var date = fecha instanceof Date ? fecha : fechaDesdeISO(fecha);
+    return jornadaRegularPorDia(date.getDay(), jornadaSeleccionada);
+  }
+
   function rutinaDiaConClase(fecha) {
     var date = fecha instanceof Date ? fecha : fechaDesdeISO(fecha);
-    var dow = date.getDay();
-    var habitual = jornadaSeleccionada === 'AM' ? (dow === 2 || dow === 4) : (dow >= 1 && dow <= 5);
     var iso = fechaAISO(date);
-    return habitual || diasGuardadosCache.indexOf(iso) !== -1;
+    return rutinaDiaRegular(date) || diasGuardadosCache.indexOf(iso) !== -1;
+  }
+
+  function siguienteFechaRegular(fecha) {
+    var inicio = fechaDesdeISO(fecha);
+    for (var i = 0; i < 8; i++) {
+      var candidato = new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate() + i);
+      if (rutinaDiaRegular(candidato)) { return fechaAISO(candidato); }
+    }
+    return fecha;
   }
 
   function diasDeSemana(inicio) {
@@ -4005,7 +4054,10 @@
       (function (date) {
         var iso = fechaAISO(date);
         var btn = document.createElement('div');
-        btn.className = 'rutinaWeekDay' + (iso === fechaSeleccionada ? ' active' : '') + (diasGuardadosCache.indexOf(iso) !== -1 ? ' hasRoutine' : '');
+        var guardado = diasGuardadosCache.indexOf(iso) !== -1;
+        var excepcion = guardado && !rutinaDiaRegular(date);
+        btn.className = 'rutinaWeekDay' + (iso === fechaSeleccionada ? ' active' : '') + (guardado ? ' hasRoutine' : '') + (excepcion ? ' exception' : '');
+        if (excepcion) { btn.title = 'Excepción guardada · no es una clase regular'; btn.setAttribute('aria-label', 'Excepción guardada ' + fechaAISO(date)); }
         btn.appendChild(document.createTextNode(nombresDias[date.getDay()] + ' ' + date.getDate()));
         btn.addEventListener('click', function () { seleccionarDia(iso); }, false);
         rutinaWeekDays.appendChild(btn);
@@ -4034,7 +4086,10 @@
           var date = new Date(rutinaCalendarYear, rutinaCalendarMonthIndex, n);
           var iso = fechaAISO(date);
           var enabled = rutinaDiaConClase(date);
-          cell.className = 'calendarDay' + (enabled ? '' : ' disabled') + (enabled && diasGuardadosCache.indexOf(iso) !== -1 ? ' hasRoutine' : '') + (iso === fechaSeleccionada ? ' selected' : '');
+          var guardado = diasGuardadosCache.indexOf(iso) !== -1;
+          var excepcion = guardado && !rutinaDiaRegular(date);
+          cell.className = 'calendarDay' + (enabled ? '' : ' disabled') + (enabled && guardado ? ' hasRoutine' : '') + (excepcion ? ' exception' : '') + (iso === fechaSeleccionada ? ' selected' : '');
+          if (excepcion) { cell.title = 'Excepción guardada · no es una clase regular'; cell.setAttribute('aria-label', 'Excepción guardada ' + iso); }
           cell.appendChild(document.createTextNode(String(n)));
           if (enabled) { (function (selected) { cell.addEventListener('click', function () { seleccionarDia(selected); rutinaCalendar.style.display = 'none'; }, false); })(iso); }
         }
@@ -4169,17 +4224,8 @@
         diasGuardadosCache = guardados === null ? diasCache.filter(function (dia) { return dia !== hoyGlobal && dia !== manianaGlobal; }) : guardados.split(',').filter(function (dia) { return !!dia; });
         rutinaWeekStart = fechaLunes(fechaDesdeISO(fechaSeleccionada || hoyGlobal));
         if (fechaSeleccionada === null || !rutinaDiaConClase(fechaSeleccionada)) {
-          rutinaWeekStart = fechaLunes(fechaDesdeISO(hoyGlobal));
-          var primeras = diasDeSemana(rutinaWeekStart);
-          fechaSeleccionada = hoyGlobal;
-          if (!rutinaDiaConClase(fechaSeleccionada) && primeras.length) {
-            var hoyDate = fechaDesdeISO(hoyGlobal);
-            fechaSeleccionada = fechaAISO(primeras[0]);
-            for (var p = 0; p < primeras.length; p++) {
-              if (fechaAISO(primeras[p]) >= hoyGlobal) { fechaSeleccionada = fechaAISO(primeras[p]); break; }
-              if (p === primeras.length - 1 && primeras[p] < hoyDate) { fechaSeleccionada = fechaAISO(primeras[p]); }
-            }
-          }
+          fechaSeleccionada = rutinaDiaConClase(hoyGlobal) ? hoyGlobal : siguienteFechaRegular(hoyGlobal);
+          rutinaWeekStart = fechaLunes(fechaDesdeISO(fechaSeleccionada));
           pintarPills(); cargarRutinaFecha(fechaSeleccionada);
         } else { rutinaWeekStart = fechaLunes(fechaDesdeISO(fechaSeleccionada)); pintarPills(); }
       }
@@ -5826,6 +5872,8 @@
   /* ---------- sesiones individuales compartidas con Ironcross ---------- */
   var personalStatus = document.getElementById('personalStatus');
   var personalStudentsNode = document.getElementById('personalStudents');
+  var personalIdentitySummary = document.getElementById('personalIdentitySummary');
+  var personalMembresiaBanner = document.getElementById('personalMembresiaBanner');
   var personalSearch = document.getElementById('personalSearch');
   var personalText = document.getElementById('personalText');
   var personalSave = document.getElementById('personalSave');
@@ -5834,6 +5882,11 @@
   var personalSelectedLabel = document.getElementById('personalSelectedLabel');
   var personalLatest = document.getElementById('personalLatest');
   var personalStudents = [];
+  var personalProposals = [];
+  var personalSearchResults = document.getElementById('personalSearchResults');
+  var personalSearchPanel = document.getElementById('personalSearchPanel');
+  var personalAddStudent = document.getElementById('personalAddStudent');
+  var personalSearchTimer = null;
   var personalSelectedStudent = null;
   var personalSessionId = '';
   var personalReady = false;
@@ -5862,37 +5915,115 @@
   function personalSelectedAlumno() {
     return personalSelectedStudent ? Number(personalSelectedStudent.id) : 0;
   }
+  function personalMembresiaBloqueada(student) {
+    return !!(student && student.membresia && student.membresia.accesoEntrenamiento === false);
+  }
+  function personalPintarBannerMembresia(membresia) {
+    if (!personalMembresiaBanner) { return; }
+    if (membresia && membresia.accesoEntrenamiento === false) {
+      var etiqueta = membresia.etiqueta || membresia.estado || 'Bloqueada';
+      var motivo = membresia.motivoBloqueo || ('Membresía ' + etiqueta + ': no habilitada para sesiones nuevas. Puedes ver su historial o renovar en Oficina.');
+      personalMembresiaBanner.textContent = motivo;
+      personalMembresiaBanner.style.display = 'block';
+    } else {
+      personalMembresiaBanner.textContent = '';
+      personalMembresiaBanner.style.display = 'none';
+    }
+  }
   function personalStudentButton(student) {
     var button = document.createElement('button');
     button.type = 'button';
     button.className = 'personalStudentBtn' + (personalSelectedAlumno() === Number(student.id) ? ' active' : '');
-    button.textContent = student.nombre || 'Alumno';
+    var name = document.createElement('span');
+    name.className = 'personalStudentName';
+    name.textContent = student.nombre || 'Alumno';
+    var state = document.createElement('span');
+    state.className = 'personalStudentState' + (student.vinculadoEntrenamiento ? ' confirmed' : '');
+    state.textContent = student.vinculadoEntrenamiento ? 'VÍNCULO CONFIRMADO' : 'PERFIL PENDIENTE';
+    button.appendChild(name);
+    button.appendChild(state);
+    if (student.membresia && student.membresia.etiqueta) {
+      var mem = document.createElement('span');
+      mem.className = 'personalStudentMembresia ' + (student.membresia.accesoEntrenamiento ? 'ok' : 'blocked');
+      mem.textContent = student.membresia.accesoEntrenamiento
+        ? student.membresia.etiqueta
+        : (student.membresia.etiqueta + ' · BLOQUEADO');
+      button.appendChild(mem);
+    }
     button.setAttribute('aria-pressed', personalSelectedAlumno() === Number(student.id) ? 'true' : 'false');
     button.addEventListener('click', function () { seleccionarPersonalAlumno(student); }, false);
     personalStudentsNode.appendChild(button);
   }
-  function renderPersonalStudents() {
-    if (!personalStudentsNode) { return; }
-    var query = personalSearch.value.replace(/^\s+|\s+$/g, '').toLowerCase();
-    var visible = [];
-    var i;
-    if (!query) {
-      visible = personalStudents.slice(0, 4);
-    } else {
-      for (i = 0; i < personalStudents.length && visible.length < 20; i++) {
-        if (String(personalStudents[i].nombre || '').toLowerCase().indexOf(query) !== -1) { visible.push(personalStudents[i]); }
+  function renderPersonalProposals() {
+    if (!personalIdentitySummary) { return; }
+    personalIdentitySummary.innerHTML = '';
+    var labels = {
+      vinculado: 'vínculo confirmado',
+      pendiente_vinculo: 'persona seleccionada; perfil individual pendiente',
+      pendiente_seleccion: 'candidato único; falta agregar desde el padrón',
+      requiere_identificacion: 'requiere identificación manual',
+      sin_coincidencia: 'sin coincidencia; no se asociará automáticamente'
+    };
+    for (var i = 0; i < personalProposals.length; i++) {
+      var proposal = personalProposals[i];
+      var line = document.createElement('div');
+      var description = labels[proposal.estado] || 'estado sin confirmar';
+      if (proposal.estado === 'requiere_identificacion') {
+        description = 'requiere identificación manual (' + proposal.coincidencias + ' coincidencias); busca y elige el registro correcto';
+      }
+      line.textContent = proposal.nombre + ': ' + description + '.';
+      personalIdentitySummary.appendChild(line);
+    }
+  }
+  function confirmarPersonalPropuesta(student) {
+    student.vinculadoEntrenamiento = true;
+    for (var i = 0; i < personalStudents.length; i++) {
+      if (Number(personalStudents[i].id) === Number(student.id)) { personalStudents[i].vinculadoEntrenamiento = true; }
+    }
+    var firstName = String(student.nombre || '').replace(/^\s+|\s+$/g, '').split(/\s+/)[0].toLowerCase();
+    for (var j = 0; j < personalProposals.length; j++) {
+      if (String(personalProposals[j].nombre || '').toLowerCase() === firstName) {
+        personalProposals[j].estado = 'vinculado';
       }
     }
+    renderPersonalStudents();
+    renderPersonalProposals();
+  }
+  function renderPersonalStudents() {
+    if (!personalStudentsNode) { return; }
     personalStudentsNode.innerHTML = '';
-    if (!visible.length) {
-      personalStudentsNode.innerHTML = '<div class="personalMuted">No hay coincidencias en el padrón.</div>';
+    if (!personalStudents.length) {
+      personalStudentsNode.innerHTML = '<div class="personalMuted">Todavía no hay alumnos seleccionados. Usa “Agregar alumno personalizado” para buscar en el padrón.</div>';
       return;
     }
-    for (i = 0; i < visible.length; i++) { personalStudentButton(visible[i]); }
+    for (var i = 0; i < personalStudents.length; i++) { personalStudentButton(personalStudents[i]); }
+  }
+  function renderPersonalSearchResults(matches) {
+    if (!personalSearchResults) { return; }
+    personalSearchResults.innerHTML = '';
+    if (!matches.length) {
+      personalSearchResults.innerHTML = '<div class="personalMuted">No hay coincidencias en el padrón.</div>';
+      return;
+    }
+    for (var i = 0; i < matches.length; i++) {
+      (function (student) {
+        var button = document.createElement('button');
+        var alreadySelected = student.seleccionado || personalStudents.some(function (item) { return Number(item.id) === Number(student.id); });
+        var memLabel = student.membresia && student.membresia.etiqueta ? (' [' + student.membresia.etiqueta + ']') : '';
+        button.type = 'button';
+        button.className = 'personalStudentBtn addCandidate';
+        button.textContent = alreadySelected
+          ? student.nombre + memLabel + ' · YA AGREGADO'
+          : '+ ' + student.nombre + memLabel + (student.vinculadoEntrenamiento ? ' · VÍNCULO EXISTENTE' : ' · SELECCIONAR');
+        button.disabled = alreadySelected;
+        button.addEventListener('click', function () { agregarPersonalAlumno(student); }, false);
+        personalSearchResults.appendChild(button);
+      })(matches[i]);
+    }
   }
   function cargarPersonalizados() {
-    personalStatus.textContent = 'Consultando alumnos…';
-    personalRequest('GET', '/api/personalizados?action=alumnos', null, function (status, data) {
+    personalStatus.textContent = 'Cargando selección de alumnos…';
+    personalRequest('POST', '/api/personalizados', { action: 'inicializar_alumnos_personalizados' }, function (status, data) {
       if (status === 401) {
         personalStatus.textContent = 'Inicia sesión de Oficina para acceder.';
         if (personalLoginBtn) { personalLoginBtn.style.display = 'block'; }
@@ -5903,11 +6034,50 @@
         return;
       }
       if (personalLoginBtn) { personalLoginBtn.style.display = 'none'; }
-      personalStudents = data.alumnos;
+      personalStudents = Array.isArray(data.alumnos) ? data.alumnos : [];
+      personalProposals = Array.isArray(data.propuestas) ? data.propuestas : [];
       renderPersonalStudents();
-      personalStatus.textContent = personalStudents.length
-        ? 'Alumnos cargados desde el padrón.'
-        : 'El padrón no tiene alumnos disponibles.';
+      renderPersonalProposals();
+      personalStatus.textContent = data.sinResolver && data.sinResolver.length
+        ? 'Hay nombres iniciales pendientes de identificación; revisa el estado y búscalos manualmente.'
+        : (personalStudents.length ? 'Selección compartida cargada.' : 'No hay alumnos seleccionados. Agrega uno desde el padrón.');
+    });
+  }
+  function buscarPersonalAlumno() {
+    var query = personalSearch.value.replace(/^\s+|\s+$/g, '');
+    if (personalSearchTimer) { clearTimeout(personalSearchTimer); }
+    if (query.length < 2) {
+      renderPersonalSearchResults([]);
+      if (query.length) { personalSearchResults.innerHTML = '<div class="personalMuted">Escribe al menos dos caracteres.</div>'; }
+      return;
+    }
+    personalSearchResults.innerHTML = '<div class="personalMuted">Buscando en el padrón…</div>';
+    personalSearchTimer = setTimeout(function () {
+      personalRequest('GET', '/api/personalizados?action=buscar_personalizados&q=' + encodeURIComponent(query), null, function (status, data) {
+        if (status !== 200 || !data.ok) {
+          personalSearchResults.innerHTML = '<div class="personalMuted">No se pudo consultar el padrón. Intenta de nuevo.</div>';
+          return;
+        }
+        renderPersonalSearchResults(Array.isArray(data.alumnos) ? data.alumnos : []);
+      });
+    }, 220);
+  }
+  function agregarPersonalAlumno(student) {
+    personalStatus.textContent = 'Guardando en la selección compartida…';
+    personalRequest('POST', '/api/personalizados', { action: 'agregar_alumno_personalizado', alumnoId: Number(student.id) }, function (status, data) {
+      if ((status !== 200 && status !== 201) || !data.ok || !data.alumno) {
+        personalStatus.textContent = data.error || 'No se pudo agregar el alumno.';
+        return;
+      }
+      if (!personalStudents.some(function (item) { return Number(item.id) === Number(data.alumno.id); })) {
+        personalStudents.push(data.alumno);
+      }
+      renderPersonalStudents();
+      personalSearch.value = '';
+      renderPersonalSearchResults([]);
+      personalSearchPanel.style.display = 'none';
+      personalAddStudent.setAttribute('aria-expanded', 'false');
+      seleccionarPersonalAlumno(data.alumno);
     });
   }
   function seleccionarPersonalAlumno(student) {
@@ -5921,17 +6091,25 @@
     personalNew.style.display = 'none';
     personalLatest.innerHTML = '';
     personalSelectedLabel.textContent = student.nombre || 'Alumno seleccionado';
+    personalPintarBannerMembresia(student.membresia || null);
     renderPersonalStudents();
     personalStatus.textContent = 'Verificando identidad del alumno…';
     personalRequest('POST', '/api/personalizados', { action: 'preparar_alumno', alumnoId: Number(student.id) }, function (status, data) {
-      if ((status !== 200 && status !== 201) || !data.ok) {
+      if ((status !== 200 && status !== 201) || !data.ok || data.vinculado !== true) {
         personalStatus.textContent = data.error || 'No se pudo verificar la identidad.';
         return;
       }
+      confirmarPersonalPropuesta(student);
       personalReady = true;
+      personalLast.disabled = false;
+      if (personalMembresiaBloqueada(student)) {
+        personalText.disabled = true;
+        personalSave.disabled = true;
+        personalStatus.textContent = 'Acceso restringido por membresía. Puedes consultar su última sesión.';
+        return;
+      }
       personalText.disabled = false;
       personalSave.disabled = !personalText.value.replace(/^\s+|\s+$/g, '');
-      personalLast.disabled = false;
       personalStatus.textContent = 'Identidad verificada. Escribe el entrenamiento realizado.';
       personalText.focus();
     });
@@ -5965,6 +6143,10 @@
         personalStatus.textContent = 'No se pudo consultar la última sesión.';
         return;
       }
+      if (data.membresia && personalSelectedStudent) {
+        personalSelectedStudent.membresia = data.membresia;
+        personalPintarBannerMembresia(data.membresia);
+      }
       var sessions = data.sesiones || [];
       if (!sessions.length) {
         personalLatest.textContent = 'Este alumno aún no tiene sesiones registradas.';
@@ -5978,6 +6160,10 @@
   function guardarPersonalSession() {
     var content = personalText.value.replace(/^\s+|\s+$/g, '');
     var studentId = personalSelectedAlumno();
+    if (personalMembresiaBloqueada(personalSelectedStudent)) {
+      personalStatus.textContent = 'El alumno tiene la membresía bloqueada; regulariza su plan en Oficina antes de registrar sesiones.';
+      return;
+    }
     if (!studentId || !personalReady || !content) {
       personalStatus.textContent = 'Selecciona un alumno y escribe el entrenamiento realizado.';
       return;
@@ -5993,6 +6179,13 @@
     }, function (status, data) {
       personalSave.disabled = false;
       if ((status !== 200 && status !== 201) || !data.ok) {
+        if (status === 403 && data.bloqueadoPorMembresia && personalSelectedStudent) {
+          personalSelectedStudent.membresia = data.membresia || { estado: 'sin_plan', etiqueta: 'Bloqueada', accesoEntrenamiento: false, motivoBloqueo: data.error };
+          personalPintarBannerMembresia(personalSelectedStudent.membresia);
+          personalText.disabled = true;
+          personalSave.disabled = true;
+          renderPersonalStudents();
+        }
         personalStatus.textContent = data.error || 'No se pudo guardar. Puedes reintentar sin duplicar la sesión.';
         return;
       }
@@ -6003,12 +6196,21 @@
   }
   if (personalLoginBtn) { personalLoginBtn.addEventListener('click', function () { mostrarLogin(); }, false); }
   if (personalSearch) {
-    personalSearch.addEventListener('keyup', renderPersonalStudents, false);
-    personalSearch.addEventListener('change', renderPersonalStudents, false);
+    personalSearch.addEventListener('input', buscarPersonalAlumno, false);
+    personalSearch.addEventListener('keyup', buscarPersonalAlumno, false);
+    personalSearch.addEventListener('change', buscarPersonalAlumno, false);
+  }
+  if (personalAddStudent) {
+    personalAddStudent.addEventListener('click', function () {
+      var opening = personalSearchPanel.style.display === 'none';
+      personalSearchPanel.style.display = opening ? 'block' : 'none';
+      personalAddStudent.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) { personalSearch.focus(); }
+    }, false);
   }
   if (personalText) {
     var updatePersonalSaveState = function () {
-      personalSave.disabled = !personalReady || !personalText.value.replace(/^\s+|\s+$/g, '');
+      personalSave.disabled = !personalReady || personalMembresiaBloqueada(personalSelectedStudent) || !personalText.value.replace(/^\s+|\s+$/g, '');
     };
     personalText.addEventListener('input', updatePersonalSaveState, false);
     personalText.addEventListener('keyup', updatePersonalSaveState, false);
@@ -6018,7 +6220,7 @@
   if (personalLast) { personalLast.addEventListener('click', verUltimaPersonal, false); }
   if (personalNew) {
     personalNew.addEventListener('click', function () {
-      if (!personalReady) { return; }
+      if (!personalReady || personalMembresiaBloqueada(personalSelectedStudent)) { return; }
       personalSessionId = personalNewSessionId();
       personalText.value = '';
       personalText.focus();
