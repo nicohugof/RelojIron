@@ -1485,6 +1485,24 @@
   #swGrid {
     position: relative;
   }
+  .fabAdd {
+    position: absolute;
+    right: 18px;
+    bottom: 16px;
+    z-index: 7;
+    width: 64px;
+    height: 64px;
+    line-height: 58px;
+    text-align: center;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 34px;
+    background: #C23B22;
+    background: -webkit-linear-gradient(top, #D0452A 0%, #A8331E 100%);
+    -webkit-border-radius: 32px;
+    border-radius: 32px;
+  }
   .swRow {
     position: absolute;
     background: #111110;
@@ -2391,6 +2409,7 @@
     </div>
     <div id="swEmpty">Toca CRONOMETRO para tomar un tiempo,<br>o TEMPORIZADOR para una cuenta regresiva</div>
     <div id="swList"><div id="swGrid"></div></div>
+    <div id="fabAdd" class="fabAdd">+</div>
 
     <div id="presetOverlay" style="display:none;">
       <div id="presetCard">
@@ -5165,6 +5184,13 @@
       })(TIMER_PRESETS[i]);
     }
   })();
+
+  var fabAdd = document.getElementById('fabAdd');
+  if (fabAdd) {
+    fabAdd.addEventListener('click', function () {
+      if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
+    }, false);
+  }
 
   setTimeout(function () {
     ruedaMin = construirRueda('ruedaMinLista', 59, function (v) { customMin = v; });
