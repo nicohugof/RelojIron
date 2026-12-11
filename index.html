@@ -9,12 +9,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Ironcross</title>
 <style type="text/css">
-  @font-face {
-    font-family: 'SportsWorld';
-    src: url('SportsWorld.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-  }
   * {
     margin: 0;
     padding: 0;
@@ -131,34 +125,26 @@
   }
   #brand {
     color: #C23B22;
-    font-family: 'SportsWorld', Helvetica, Arial, sans-serif;
-    font-style: normal;
+    font-family: "HelveticaNeue-CondensedBlack", "HelveticaNeue-CondensedBold", "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: bold;
     font-size: 38px;
-    letter-spacing: 10px;
+    letter-spacing: 0.16em;
     margin-top: 30px;
     text-transform: uppercase;
-    background: -webkit-linear-gradient(100deg, #7A1108 0%, #C23B22 24%, #E0703A 38%, #F7C976 47%, #FFF3D2 50%, #F7C976 53%, #E0703A 62%, #C23B22 76%, #7A1108 100%);
-    background: linear-gradient(100deg, #7A1108 0%, #C23B22 24%, #E0703A 38%, #F7C976 47%, #FFF3D2 50%, #F7C976 53%, #E0703A 62%, #C23B22 76%, #7A1108 100%);
-    background-size: 280% 100%;
-    -webkit-background-size: 280% 100%;
+    -webkit-transform: skewX(-8deg);
+    transform: skewX(-8deg);
+    background: -webkit-linear-gradient(100deg, #7A1108 0%, #C23B22 22%, #E0703A 38%, #F7C976 47%, #FFF0CC 50%, #F7C976 53%, #E0703A 62%, #C23B22 78%, #7A1108 100%);
+    background: linear-gradient(100deg, #7A1108 0%, #C23B22 22%, #E0703A 38%, #F7C976 47%, #FFF0CC 50%, #F7C976 53%, #E0703A 62%, #C23B22 78%, #7A1108 100%);
+    background-size: 260% 100%;
+    -webkit-background-size: 260% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 10px rgba(194, 59, 34, 0.35);
-    -webkit-animation: ironcrossLogoSweep 4.5s linear infinite, ironcrossGlow 2.6s ease-in-out infinite;
-    animation: ironcrossLogoSweep 4.5s linear infinite, ironcrossGlow 2.6s ease-in-out infinite;
+    -webkit-animation: ironcrossLogoSweep 5.5s linear infinite;
+    animation: ironcrossLogoSweep 5.5s linear infinite;
   }
   @-webkit-keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
   @keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
-  @-webkit-keyframes ironcrossGlow {
-    0%, 100% { text-shadow: 0 0 8px rgba(194, 59, 34, 0.30); }
-    50% { text-shadow: 0 0 22px rgba(255, 106, 61, 0.85), 0 0 46px rgba(194, 59, 34, 0.55); }
-  }
-  @keyframes ironcrossGlow {
-    0%, 100% { text-shadow: 0 0 8px rgba(194, 59, 34, 0.30); }
-    50% { text-shadow: 0 0 22px rgba(255, 106, 61, 0.85), 0 0 46px rgba(194, 59, 34, 0.55); }
-  }
   @media (prefers-reduced-motion: reduce) { #brand { -webkit-animation: none !important; animation: none !important; } }
 
   /* tab bar */
@@ -2541,12 +2527,9 @@
 
     clock.style.fontSize = nuevo + 'px';
     if (brand) {
-      var espaciado = Math.round(nuevo * 0.05);
       brand.style.fontSize = Math.round(nuevo * 0.20) + 'px';
-      brand.style.letterSpacing = espaciado + 'px';
-      brand.style.textIndent = Math.round(espaciado / 2) + 'px';
+      brand.style.letterSpacing = Math.round(nuevo * 0.05) + 'px';
       brand.style.marginTop = Math.round(nuevo * 0.08) + 'px';
-      brand.style.marginBottom = Math.round(nuevo * 0.10) + 'px';
     }
   }
 
