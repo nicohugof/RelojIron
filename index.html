@@ -2387,7 +2387,6 @@
       <div id="addRow">
         <div id="segSw" class="segTab active">CRONOMETRO</div>
         <div id="segTimer" class="segTab">TEMPORIZADOR</div>
-        <div id="addPlus" class="segPlus">+</div>
       </div>
     </div>
     <div id="swEmpty">Toca CRONOMETRO para tomar un tiempo,<br>o TEMPORIZADOR para una cuenta regresiva</div>
@@ -5192,7 +5191,6 @@
 
   var segSw = document.getElementById('segSw');
   var segTimer = document.getElementById('segTimer');
-  var addPlus = document.getElementById('addPlus');
 
   function setFiltro(tipo) {
     filtroTipo = tipo;
@@ -5204,19 +5202,16 @@
   function tocaSeg(tipo) {
     var ov = document.getElementById('presetOverlay');
     if (ov) { ov.style.display = 'none'; }
+    var yaActiva = (tipo === filtroTipo);
     setFiltro(tipo);
-    if (visiblesDelFiltro().length === 0) {
+    if (yaActiva || visiblesDelFiltro().length === 0) {
       if (tipo === 'timer') { addTimer(); } else { addStopwatch(); }
     }
   }
 
   if (segSw) { segSw.addEventListener('click', function () { tocaSeg('sw'); }, false); }
   if (segTimer) { segTimer.addEventListener('click', function () { tocaSeg('timer'); }, false); }
-  if (addPlus) {
-    addPlus.addEventListener('click', function () {
-      if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
-    }, false);
-  }
+
 
   setInterval(function () {
     for (var i = 0; i < stopwatches.length; i++) {
