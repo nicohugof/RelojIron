@@ -133,25 +133,16 @@
     text-transform: uppercase;
     background: -webkit-linear-gradient(105deg, #8B2211 0%, #C23B22 38%, #FFD0C6 50%, #C23B22 62%, #8B2211 100%);
     background: linear-gradient(105deg, #8B2211 0%, #C23B22 38%, #FFD0C6 50%, #C23B22 62%, #8B2211 100%);
-    background-size: 300% 100%;
-    -webkit-background-size: 300% 100%;
+    background-size: 220% 100%;
+    -webkit-background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 10px rgba(194, 59, 34, 0.35);
-    -webkit-animation: ironcrossLogoSweep 4.5s linear infinite, ironcrossGlow 2.6s ease-in-out infinite;
-    animation: ironcrossLogoSweep 4.5s linear infinite, ironcrossGlow 2.6s ease-in-out infinite;
+    -webkit-animation: ironcrossLogoSweep 9s linear infinite;
+    animation: ironcrossLogoSweep 9s linear infinite;
   }
-  @-webkit-keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
-  @keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
-  @-webkit-keyframes ironcrossGlow {
-    0%, 100% { text-shadow: 0 0 8px rgba(194, 59, 34, 0.30); }
-    50% { text-shadow: 0 0 22px rgba(255, 106, 61, 0.85), 0 0 46px rgba(194, 59, 34, 0.55); }
-  }
-  @keyframes ironcrossGlow {
-    0%, 100% { text-shadow: 0 0 8px rgba(194, 59, 34, 0.30); }
-    50% { text-shadow: 0 0 22px rgba(255, 106, 61, 0.85), 0 0 46px rgba(194, 59, 34, 0.55); }
-  }
+  @-webkit-keyframes ironcrossLogoSweep { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+  @keyframes ironcrossLogoSweep { from { background-position: 100% 0; } to { background-position: -120% 0; } }
   @media (prefers-reduced-motion: reduce) { #brand { -webkit-animation: none !important; animation: none !important; } }
 
   /* tab bar */
