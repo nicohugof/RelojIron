@@ -1623,6 +1623,58 @@
   }
   #presetRueda {
     padding: 4px 0 12px 0;
+    text-align: center;
+  }
+  .ruedaWrap {
+    position: relative;
+    display: inline-block;
+    width: 128px;
+    margin: 0 12px;
+    vertical-align: top;
+  }
+  .ruedaBand {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    top: 48px;
+    height: 48px;
+    border-top: 1px solid rgba(194, 59, 34, 0.55);
+    border-bottom: 1px solid rgba(194, 59, 34, 0.55);
+    background: rgba(194, 59, 34, 0.06);
+    pointer-events: none;
+  }
+  .rueda::-webkit-scrollbar { display: none; width: 0; }
+  #presetCard::-webkit-scrollbar { display: none; width: 0; }
+  .rueda {
+    position: relative;
+    height: 144px;
+    overflow-y: scroll;
+    border: 1px solid #3A3730;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
+    background: #121110;
+  }
+  .ruedaLista {
+    padding: 48px 0;
+  }
+  .ruedaItem {
+    height: 48px;
+    line-height: 48px;
+    color: #6E695C;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 24px;
+  }
+  .ruedaItem.sel {
+    color: #EDE9DF;
+  }
+  .ruedaLabel {
+    margin-top: 6px;
+    color: #8A8477;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 11px;
+    letter-spacing: 2px;
   }
   .presetSelect {
     display: inline-block;
@@ -2350,11 +2402,16 @@
         <div id="presetGrid"></div>
         <div id="presetCustomTitle">PERSONALIZADO</div>
         <div id="presetRueda">
-          <div class="presetHint">Toca los numeros y gira la rueda</div>
-          <select id="presetMinSel" class="presetSelect"></select>
-          <span class="presetUnidad">min</span>
-          <select id="presetSecSel" class="presetSelect"></select>
-          <span class="presetUnidad">seg</span>
+          <div class="ruedaWrap">
+            <div id="ruedaMin" class="rueda"><div id="ruedaMinLista" class="ruedaLista"></div></div>
+            <div class="ruedaBand"></div>
+            <div class="ruedaLabel">MIN</div>
+          </div>
+          <div class="ruedaWrap">
+            <div id="ruedaSeg" class="rueda"><div id="ruedaSegLista" class="ruedaLista"></div></div>
+            <div class="ruedaBand"></div>
+            <div class="ruedaLabel">SEG</div>
+          </div>
         </div>
         <div id="presetStartBtn">INICIAR</div>
         <div id="presetCancelBtn">CANCELAR</div>
@@ -5038,11 +5095,59 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  var RUEDA_ALTO = 48;
+
+  function construirRueda(idLista, maximo, alCambiar) {
+    var lista = document.getElementById(idLista);
+    var i, item;
+    for (i = 0; i <= maximo; i++) {
+      item = document.createElement('div');
+      item.className = 'ruedaItem';
+      item.innerHTML = (i < 10 ? '0' : '') + i;
+      item.setAttribute('data-valor', String(i));
+      lista.appendChild(item);
+    }
+    var contenedor = lista.parentNode;
+    var ultimoValor = -1;
+
+    function ajustar() {
+      var idx = Math.round(contenedor.scrollTop / RUEDA_ALTO);
+      if (idx < 0) { idx = 0; }
+      if (idx > maximo) { idx = maximo; }
+      if (contenedor.scrollTop !== idx * RUEDA_ALTO) { contenedor.scrollTop = idx * RUEDA_ALTO; }
+      if (idx === ultimoValor) { return; }
+      ultimoValor = idx;
+      var hijos = lista.children;
+      for (var j = 0; j < hijos.length; j++) {
+        hijos[j].className = (j === idx) ? 'ruedaItem sel' : 'ruedaItem';
+      }
+      alCambiar(idx);
+    }
+
+    var temporizador = null;
+    contenedor.addEventListener('scroll', function () {
+      if (temporizador) { clearTimeout(temporizador); }
+      temporizador = setTimeout(ajustar, 140);
+    }, false);
+
+    contenedor.addEventListener('click', function () {
+      setTimeout(ajustar, 60);
+    }, false);
+
+    return {
+      ir: function (valor) {
+        contenedor.scrollTop = valor * RUEDA_ALTO;
+        ajustar();
+      }
+    };
+  }
+
+  var ruedaMin = null;
+  var ruedaSeg = null;
+
   function pintarCustom() {
-    var minSel = document.getElementById('presetMinSel');
-    var secSel = document.getElementById('presetSecSel');
-    if (minSel) { minSel.value = String(customMin); }
-    if (secSel) { secSel.value = String(customSec); }
+    if (ruedaMin) { ruedaMin.ir(customMin); }
+    if (ruedaSeg) { ruedaSeg.ir(customSec); }
   }
 
   function crearTemporizador(seconds) {
@@ -5064,33 +5169,12 @@
     }
   })();
 
-  var presetMinSel = document.getElementById('presetMinSel');
-  var presetSecSel = document.getElementById('presetSecSel');
-
-  (function llenarRuedas() {
-    var i, o;
-    for (i = 0; i <= 99; i++) {
-      o = document.createElement('option');
-      o.value = String(i);
-      o.innerHTML = (i < 10 ? '0' : '') + i;
-      presetMinSel.appendChild(o);
-    }
-    for (i = 0; i <= 59; i++) {
-      o = document.createElement('option');
-      o.value = String(i);
-      o.innerHTML = (i < 10 ? '0' : '') + i;
-      presetSecSel.appendChild(o);
-    }
-  })();
-
-  presetMinSel.addEventListener('change', function () {
-    customMin = parseInt(presetMinSel.value, 10) || 0;
-    pintarCustom();
-  }, false);
-  presetSecSel.addEventListener('change', function () {
-    customSec = parseInt(presetSecSel.value, 10) || 0;
-    pintarCustom();
-  }, false);
+  setTimeout(function () {
+    ruedaMin = construirRueda('ruedaMinLista', 59, function (v) { customMin = v; });
+    ruedaSeg = construirRueda('ruedaSegLista', 59, function (v) { customSec = v; });
+    ruedaMin.ir(customMin);
+    ruedaSeg.ir(customSec);
+  }, 50);
 
   presetStartBtn.addEventListener('click', function () {
     crearTemporizador(customMin * 60 + customSec);
