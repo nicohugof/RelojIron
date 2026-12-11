@@ -2643,10 +2643,6 @@
 </div>
 
 <script type="text/javascript">
-  window.onerror = function (msg, url, linea, col) {
-    try { alert('ERROR: ' + msg + ' (linea ' + linea + ')'); } catch (e) {}
-    return false;
-  };
 (function () {
 
   // Soporte para proxy reverso (/reloj/): reescribir llamadas relativas a la raíz
@@ -4708,9 +4704,9 @@
     setTimeout(playBeep, 2100);
   }
 
-  function fitSwTimeSize(tileW, tileH) {
-    if (stopwatches.length === 0) { return; }
-    var probe = stopwatches[0].timeEl;
+  function fitSwTimeSize(tileW, tileH, visibles) {
+    if (!visibles || visibles.length === 0) { return; }
+    var probe = visibles[0].timeEl;
     probe.style.fontSize = '56px';
     var w = probe.offsetWidth;
     if (!w) { return; }
@@ -4778,7 +4774,7 @@
     var tileW = Math.floor((containerW - GRID_PAD * 2 - GRID_GAP * (cols - 1)) / cols);
     var tileH = Math.floor((containerH - GRID_PAD * 2 - GRID_GAP * (rows - 1)) / rows);
 
-    fitSwTimeSize(tileW, tileH);
+    fitSwTimeSize(tileW, tileH, visibles);
 
     for (var v = 0; v < visibles.length; v++) {
       var col = v % cols;
@@ -5069,8 +5065,8 @@
     resetBtn.addEventListener('click', function () { resetRow(sw); }, false);
     removeBtn.addEventListener('click', function () { removeRow(sw); }, false);
 
-    updateEmptyState();
-    reflowGrid();
+    if (typeof setFiltro === 'function') { setFiltro(type); } else { updateEmptyState(); reflowGrid(); }
+    redrawRow(sw);
   }
 
   var PALETA_NUMEROS = ['#C23B22', '#C29A22', '#3E8E5A', '#3C82C2', '#9A5AC2'];
