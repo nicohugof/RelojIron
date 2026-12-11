@@ -1395,43 +1395,46 @@
     border-radius: 10px;
   }
   #swTitle { display: none; }
-  #addRow { margin-top: 0; text-align: left; }
-  .seg {
+  #addRow { margin-top: 0; text-align: left; font-size: 0; }
+  .segTab {
+    position: relative;
     display: inline-block;
-    height: 44px;
-    line-height: 44px;
-    padding: 0 14px;
-    margin-right: 6px;
-    color: #8A8477;
+    width: 48%;
+    height: 56px;
+    line-height: 56px;
+    padding: 0 56px 0 16px;
+    margin-right: 2%;
+    text-align: left;
+    color: #B8B3A8;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 1.5px;
-    background: #121210;
+    background: #171513;
     border: 1px solid #2A2A26;
-    -webkit-border-radius: 8px;
-    border-radius: 8px;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
+    overflow: hidden;
   }
-  .seg.active {
+  .segTab.active {
     color: #EDE9DF;
     background: #C23B22;
     background: -webkit-linear-gradient(top, #D0452A 0%, #A8331E 100%);
     border-color: #C23B22;
   }
-  .addPlus {
-    float: right;
-    width: 44px;
-    height: 44px;
-    line-height: 40px;
+  .segPlus {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 52px;
+    height: 56px;
+    line-height: 52px;
     text-align: center;
-    color: #EDE9DF;
-    font-family: Helvetica, Arial, sans-serif;
-    font-weight: bold;
     font-size: 26px;
-    background: #1E1C19;
-    border: 1px solid #3A3730;
-    -webkit-border-radius: 8px;
-    border-radius: 8px;
+    font-weight: bold;
+    color: #EDE9DF;
+    background: rgba(0, 0, 0, 0.22);
+    border-left: 1px solid rgba(255, 255, 255, 0.10);
   }
   #addSwBtn, #addTimerBtn {
     color: #EDE9DF;
@@ -2284,9 +2287,8 @@
     <div id="swHeader">
       <div id="swTitle"></div>
       <div id="addRow">
-        <div id="segSw" class="seg active">CRONOMETRO</div>
-        <div id="segTimer" class="seg">TEMPORIZADOR</div>
-        <div id="addPlus" class="addPlus">+</div>
+        <div id="segSw" class="segTab active"><span class="segLabel">CRONOMETRO</span><span class="segPlus">+</span></div>
+        <div id="segTimer" class="segTab"><span class="segLabel">TEMPORIZADOR</span><span class="segPlus">+</span></div>
       </div>
     </div>
     <div id="swEmpty">Toca CRONOMETRO para tomar un tiempo,<br>o TEMPORIZADOR para una cuenta regresiva</div>
@@ -4970,7 +4972,7 @@
   }
 
   /* ---------- selector de tiempo del temporizador (un toque, sin teclado) ---------- */
-  var TIMER_PRESETS = [10, 30, 60, 90, 120, 180, 300, 600];
+  var TIMER_PRESETS = [20, 30, 45, 60, 90, 120, 180, 300, 600];
   var presetOverlay = document.getElementById('presetOverlay');
   var presetGrid = document.getElementById('presetGrid');
   var presetCancelBtn = document.getElementById('presetCancelBtn');
@@ -5056,20 +5058,34 @@
 
   var segSw = document.getElementById('segSw');
   var segTimer = document.getElementById('segTimer');
-  var addPlus = document.getElementById('addPlus');
 
   function setFiltro(tipo) {
     filtroTipo = tipo;
-    segSw.className = (tipo === 'sw') ? 'seg active' : 'seg';
-    segTimer.className = (tipo === 'timer') ? 'seg active' : 'seg';
+    segSw.className = (tipo === 'sw') ? 'segTab active' : 'segTab';
+    segTimer.className = (tipo === 'timer') ? 'segTab active' : 'segTab';
     aplicarFiltro();
   }
 
-  if (segSw) { segSw.addEventListener('click', function () { setFiltro('sw'); }, false); }
-  if (segTimer) { segTimer.addEventListener('click', function () { setFiltro('timer'); }, false); }
-  if (addPlus) {
-    addPlus.addEventListener('click', function () {
-      if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
+  function tocaSeg(tipo) {
+    var cambiar = (tipo !== filtroTipo) || (visiblesDelFiltro().length === 0);
+    setFiltro(tipo);
+    if (cambiar && visiblesDelFiltro().length === 0) {
+      if (tipo === 'timer') { addTimer(); } else { addStopwatch(); }
+    }
+  }
+
+  if (segSw) {
+    segSw.addEventListener('click', function (e) {
+      var t = e.target || e.srcElement;
+      if (t && t.className === 'segPlus') { setFiltro('sw'); addStopwatch(); return; }
+      tocaSeg('sw');
+    }, false);
+  }
+  if (segTimer) {
+    segTimer.addEventListener('click', function (e) {
+      var t = e.target || e.srcElement;
+      if (t && t.className === 'segPlus') { setFiltro('timer'); addTimer(); return; }
+      tocaSeg('timer');
     }, false);
   }
 
