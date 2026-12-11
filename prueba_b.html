@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Ironcross</title>
+<style type="text/css">
+  * {
+    margin: 0;
+    padding: 0;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0A0A09;
+    overflow: hidden;
+    -webkit-user-select: none;
+  }
+  #topBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: #0A0A09;
+    border-bottom: 1px solid #1E1D19;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    z-index: 50;
+  }
+  #topBrand {
+    display: table-cell;
+    width: 170px;
+    vertical-align: middle;
+    padding-left: 14px;
+    color: #C23B22;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  #topClock {
+    display: table-cell;
+    text-align: center;
+    vertical-align: middle;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 32px;
+    letter-spacing: 2px;
+    cursor: pointer;
+  }
+  #topRight {
+    display: table-cell;
+    width: 170px;
+    text-align: right;
+    vertical-align: middle;
+    padding-right: 14px;
+  }
+  .topBtn {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #141412;
+    border: 1px solid #2A2A26;
+    color: #7A7568;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-family: Helvetica, Arial, sans-serif;
+    margin-left: 6px;
+  }
+  .topBtn:hover, .topBtn:active {
+    color: #EDE9DF;
+    background: #2A2A26;
+  }
+
+  #views {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+  }
+  body.reloj-grande #topBar { display: none; }
+  body.reloj-grande #views { top: 0; }
+  #clockView, #stopwatchView, #rutinaView, #dashboardView, #alumnosView, #pagosView, #asistenteView, #hoyView, #remotoView, #personalizadosView {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  #clockView {
+    display: table;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  #wrap {
+    display: table-cell;
+    vertical-align: middle;
+    text-align: center;
+  }
+  #clock {
+    display: inline-block;
+    color: #EDE9DF;
+    font-family: "HelveticaNeue-CondensedBold", "Helvetica Neue Condensed Bold", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 150px;
+    line-height: 0.95;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  #clock .sec {
+    color: #C23B22;
+  }
+  #brand {
+    color: #C23B22;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 38px;
+    letter-spacing: 10px;
+    margin-top: 30px;
+    text-transform: uppercase;
+    background: -webkit-linear-gradient(100deg, #7A1108 0%, #C23B22 22%, #E0703A 38%, #F7C976 47%, #FFF0CC 50%, #F7C976 53%, #E0703A 62%, #C23B22 78%, #7A1108 100%);
+    background: linear-gradient(100deg, #7A1108 0%, #C23B22 22%, #E0703A 38%, #F7C976 47%, #FFF0CC 50%, #F7C976 53%, #E0703A 62%, #C23B22 78%, #7A1108 100%);
+    background-size: 260% 100%;
+    -webkit-background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-animation: ironcrossLogoSweep 12s linear infinite;
+    animation: ironcrossLogoSweep 12s linear infinite;
+  }
+  @-webkit-keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
+  @keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { #brand { -webkit-animation: none !important; animation: none !important; } }
+
+  /* tab bar */
+  #tabBar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 64px;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    background: #0A0A09;
+    background: -webkit-linear-gradient(top, #121210 0%, #070706 100%);
+    border-top: 1px solid #1E1D19;
+    -webkit-box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.55);
+    z-index: 50;
+  }
+  .tab {
+    display: table-cell;
+    text-align: center;
+    vertical-align: middle;
+    color: #7C7668;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1.4px;
+    background: transparent;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+    cursor: pointer;
+    -webkit-transition: color 0.25s ease;
+  }
+  .tab:first-child { border-left: none; }
+  .tab.active {
+    color: #EDE9DF;
+    background: rgba(194, 59, 34, 0.10);
+    -webkit-box-shadow: inset 0 3px 0 #C23B22;
+    text-shadow: 0 0 12px rgba(194, 59, 34, 0.55);
+  }
+  #tabDashboard, #tabAlumnos, #tabPagos, #tabAsistente, #tabRemoto { display: none !important; }
+
+  /* rutina view */
+  #rutinaHeader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 174px;
+    padding: 10px 16px 0 16px;
+  }
+  #rutinaTitle {
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 8px;
+  }
+  #rutinaDays {
+    display: none;
+  }
+  #rutinaWeekNav { display: table; width: 100%; table-layout: fixed; height: 34px; margin-top: 4px; }
+  #rutinaWeekNav > div { display: table-cell; vertical-align: middle; text-align: center; color: #EDE9DF; background: #1E1D19; border: 1px solid #2A2A26; font-weight: bold; }
+  #rutinaWeekLabel { font-size: 12px; letter-spacing: 1px; }
+  #rutinaWeekPrev, #rutinaWeekNext, #rutinaCalendarOpen { width: 40px; font-size: 20px; color: #F0C36D !important; }
+  #rutinaWeekDays { display: table; width: 100%; table-layout: fixed; margin-top: 3px; }
+  .rutinaWeekDay { display: table-cell; height: 34px; line-height: 34px; text-align: center; vertical-align: middle; color: #B8B3A8; background: #141412; border: 1px solid #222; font-size: 11px; font-weight: bold; padding: 0 2px; }
+  .rutinaWeekDay.active { color: #FFF; background: #C23B22; }
+  .rutinaWeekDay.hasRoutine:after { content: ' •'; color: #F0C36D; }
+  .rutinaWeekDay.exception { border-style: dashed; border-color: #8B6C32; color: #F0C36D; }
+  .rutinaWeekDay.exception:before { content: 'E '; color: #F0C36D; }
+  #rutinaCalendar { position: absolute; display: none; top: 116px; left: 12px; right: 12px; z-index: 60; padding: 8px; background: #141412; border: 1px solid #4A473F; box-shadow: 0 4px 14px #000; }
+  #rutinaCalendarHead { display: table; width: 100%; table-layout: fixed; height: 38px; }
+  #rutinaCalendarHead > div { display: table-cell; text-align: center; vertical-align: middle; color: #EDE9DF; font-weight: bold; }
+  #rutinaCalendarMonth { font-size: 13px; }
+  .calendarMonthBtn, #rutinaCalendarClose { width: 44px; background: #222; font-size: 22px; color: #F0C36D !important; }
+  #rutinaCalendarGrid { width: 100%; }
+  .calendarWeek, .calendarDates { display: table; width: 100%; table-layout: fixed; }
+  .calendarWeek div, .calendarDay { display: table-cell; height: 34px; line-height: 34px; text-align: center; color: #7A7568; font-size: 13px; }
+  .calendarDay { color: #EDE9DF; background: #20201D; border: 1px solid #141412; }
+  .calendarDay.hasRoutine { color: #F0C36D; font-weight: bold; }
+  .calendarDay.exception { position: relative; outline: 1px dashed #8B6C32; outline-offset: -3px; }
+  .calendarDay.exception:before { content: 'E'; position: absolute; top: 0; right: 2px; font-size: 8px; line-height: 10px; color: #F0C36D; }
+  .calendarDay.selected { background: #C23B22; color: #FFF; }
+  .calendarDay.disabled { color: #3A3830; background: transparent; }
+  .calendarDay.empty { background: transparent; border: 0; }
+  #rutinaJornadas {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-top: 6px;
+    border-spacing: 0;
+  }
+  .rutinaJornadaBtn {
+    display: table-cell;
+    height: 52px;
+    line-height: 52px;
+    text-align: center;
+    vertical-align: middle;
+    background: #141412;
+    color: #7A7568;
+    border: 1px solid #2A2A26;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 24px;
+    letter-spacing: 2px;
+    cursor: pointer;
+  }
+  .rutinaJornadaBtn.active {
+    background: #C23B22;
+    color: #EDE9DF;
+  }
+  .rutinaJornadaBtn span {
+    display: block;
+    font-size: 9px;
+    line-height: 12px;
+    letter-spacing: 0;
+    font-weight: normal;
+  }
+  .dayPill {
+    display: inline-block;
+    padding: 0 14px;
+    height: 38px;
+    line-height: 38px;
+    margin-right: 8px;
+    background: #141412;
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .dayPill.active {
+    background: #C23B22;
+    color: #EDE9DF;
+  }
+  #rutinaSubBar {
+    position: absolute;
+    top: 174px;
+    left: 0;
+    right: 0;
+    height: 52px;
+    padding: 8px 16px 0 16px;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  .rutinaSub {
+    display: table-cell;
+    text-align: center;
+    vertical-align: middle;
+    height: 36px;
+    background: #141412;
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  #rutinaSubDia { border-right: 1px solid #222; }
+  #rutinaSubCalc { letter-spacing: 1px; font-size: 12px; }
+  .rutinaSub.active {
+    color: #EDE9DF;
+    background: #1E1D19;
+    -webkit-box-shadow: inset 0 3px 0 #C23B22;
+  }
+  #rutinaBody, #rutinaCalcPane {
+    position: absolute;
+    top: 226px;
+    left: 0;
+    right: 0;
+    bottom: 56px;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+  #rutinaCalcPane {
+    overflow-y: auto;
+    padding: 0 16px 20px 16px;
+  }
+  #rutinaText {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    right: 16px;
+    bottom: 74px;
+    background: #141412;
+    color: #EDE9DF;
+    border: 1px solid #2A2A26;
+    font-size: 18px;
+    line-height: 1.3;
+    font-family: Helvetica, Arial, sans-serif;
+    padding: 10px;
+  }
+  #rutinaBtnRow {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    height: 44px;
+    display: table;
+    width: calc(100% - 24px);
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 6px 0;
+  }
+  .rutinaBtn {
+    display: table-cell;
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    vertical-align: middle;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+  #rutinaCopyBtn { background: #2A2A26; }
+  #rutinaDictarBtn { background: #3B3830; }
+  #rutinaDictarBtn.grabando {
+    background: #C23B22;
+    color: #FFFFFF;
+    animation: pulsoDictar 1s infinite alternate;
+  }
+  @keyframes pulsoDictar {
+    from { opacity: 1; }
+    to { opacity: 0.6; }
+  }
+  #rutinaIronbotBtn { background: #8B2211; }
+  #rutinaSaveBtn { background: #C23B22; }
+  #rutinaStatus {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 56px;
+    height: 16px;
+    text-align: center;
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+
+  /* gym / oficina view */
+  #gymView {
+    display: none;
+    overflow: hidden;
+    background: #0A0A09;
+  }
+  #gymHeader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 38px;
+    padding: 8px 16px 0 16px;
+    background: #0A0A09;
+    border-bottom: 1px solid #1E1D19;
+  }
+  #gymTitle {
+    float: left;
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 2px;
+    line-height: 22px;
+  }
+  #gymLockBtn {
+    float: right;
+    font-size: 11px;
+    color: #7A7568;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 2px 10px;
+    border: 1px solid #2A2A26;
+    background: #141412;
+    -webkit-border-radius: 3px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    line-height: 20px;
+  }
+  #gymLogin {
+    display: none;
+    position: absolute;
+    top: 48px;
+    left: 16px;
+    right: 16px;
+    padding: 40px 20px;
+    background: #141412;
+    border: 1px solid #2A2A26;
+    text-align: center;
+  }
+  #gymLoginTitle {
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .gymLoginSubtitle {
+    color: #7A7568;
+    font-size: 12px;
+    font-family: Helvetica, Arial, sans-serif;
+    margin-bottom: 18px;
+  }
+  #gymPassword {
+    width: 260px;
+    height: 48px;
+    background: #0A0A09;
+    color: #EDE9DF;
+    border: 1px solid #2A2A26;
+    font-size: 22px;
+    text-align: center;
+    font-family: Helvetica, Arial, sans-serif;
+    margin-bottom: 14px;
+    letter-spacing: 4px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  #gymLoginBtn {
+    display: inline-block;
+    width: 260px;
+    height: 48px;
+    line-height: 48px;
+    background: #C23B22;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-align: center;
+  }
+  #gymLoginError {
+    margin-top: 10px;
+    color: #C23B22;
+    font-size: 13px;
+    font-family: Helvetica, Arial, sans-serif;
+    min-height: 16px;
+  }
+  #gymContentPane {
+    position: absolute;
+    top: 38px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  #gymSubBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 46px;
+    padding: 6px 16px 0 16px;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    background: #0A0A09;
+    border-bottom: 1px solid #1E1D19;
+  }
+  .gymSub {
+    display: table-cell;
+    text-align: center;
+    vertical-align: middle;
+    height: 34px;
+    background: #141412;
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 2px;
+    border-right: 1px solid #222;
+    cursor: pointer;
+  }
+  .gymSub:last-child { border-right: none; }
+  .gymSub.active {
+    color: #EDE9DF;
+    background: #1E1D19;
+    -webkit-box-shadow: inset 0 3px 0 #C23B22;
+  }
+  #gymDashboardPane, #gymAsistentePane, #gymPlanesPane {
+    position: absolute;
+    top: 46px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+  }
+  /* ---------- panel dashboard / alumnos / pagos (diseno blanco apple/linear) ---------- */
+  #dashboardView {
+    display: none;
+    background: #F8F9FA;
+    color: #111827;
+    padding: 16px 20px 80px 20px;
+    overflow-y: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  #gymKpis {
+    padding: 6px 0 16px 0;
+    overflow: hidden;
+  }
+  .gymKpiCard {
+    float: left;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-right: 12px;
+    margin-bottom: 12px;
+    min-width: 145px;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .gymKpiLabel {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #6B7280;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .gymKpiVal {
+    font-size: 28px;
+    font-weight: 800;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #111827;
+    line-height: 1.15;
+  }
+  .gymKpiSub {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9CA3AF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin-top: 4px;
+  }
+  .kpiIngresos .gymKpiVal { color: #059669; }
+  .kpiActivos .gymKpiVal { color: #10B981; }
+  .kpiPorVencer .gymKpiVal { color: #D97706; }
+  .kpiVencidos .gymKpiVal { color: #DC2626; }
+  .kpiSinPlan .gymKpiVal { color: #6B7280; }
+
+  #alumnosView, #pagosView {
+    display: none;
+    background: #F8F9FA;
+    color: #111827;
+    padding: 16px 20px 80px 20px;
+    overflow-y: auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  #gymToolbar {
+    padding: 6px 0 14px 0;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+  }
+  #gymFilters {
+    display: table-cell;
+    width: 440px;
+    vertical-align: middle;
+  }
+  .gymFilterBtn {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #FFFFFF;
+    color: #4B5563;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-right: 6px;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+  }
+  .gymFilterBtn.active {
+    background: #C23B22;
+    color: #FFFFFF;
+    border-color: #C23B22;
+    box-shadow: 0 1px 3px rgba(194,59,34,0.3);
+  }
+  #gymSearch {
+    height: 42px;
+    background: #FFFFFF;
+    color: #111827;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 12px;
+    width: 100%;
+    box-sizing: border-box;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .gymActionBtn {
+    display: table-cell;
+    width: 110px;
+    height: 42px;
+    line-height: 42px;
+    text-align: center;
+    background: #111827;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    vertical-align: middle;
+    border-radius: 8px;
+  }
+  #gymList {
+    padding: 0 0 20px 0;
+  }
+  .gymRow {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    padding: 12px 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .gymName {
+    display: table-cell;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .gymMeta {
+    display: table-cell;
+    width: 280px;
+    text-align: right;
+    color: #6B7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .gymRow.V .gymMeta { color: #DC2626; font-weight: 800; }
+  .gymRow.P .gymMeta { color: #D97706; font-weight: 800; }
+  .gymRow.A .gymMeta { color: #059669; font-weight: 700; }
+  .gymRow.S .gymMeta { color: #9CA3AF; }
+  #gymStatus, #pagosStatus {
+    padding: 14px 16px;
+    color: #6B7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    min-height: 16px;
+  }
+  .pagoRow {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    padding: 12px 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .pagoFecha {
+    display: table-cell;
+    width: 75px;
+    color: #6B7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .pagoAlumno {
+    display: table-cell;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .pagoPlan {
+    display: table-cell;
+    width: 220px;
+    color: #4B5563;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .pagoMonto {
+    display: table-cell;
+    width: 120px;
+    text-align: right;
+    color: #059669;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .pagoMedio {
+    display: table-cell;
+    width: 160px;
+    text-align: right;
+    color: #9CA3AF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* login overlay */
+  #loginOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0A0A09;
+    z-index: 999;
+    padding-top: 80px;
+    text-align: center;
+  }
+  #loginCard {
+    display: inline-block;
+    width: 360px;
+    background: #141412;
+    border: 1px solid #222;
+    padding: 30px 24px;
+    text-align: center;
+  }
+  #gymPlanes {
+    padding: 6px 0 40px 0;
+  }
+  .gymPlanGrupo {
+    color: #6B7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .gymPlanRow {
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .gymPlanHead {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 8px;
+  }
+  .gymPlanName {
+    display: table-cell;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .gymPlanPrice {
+    display: table-cell;
+    width: 120px;
+    text-align: right;
+    color: #059669;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .gymPlanUrl {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: #F9FAFB;
+    color: #374151;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    font-family: Menlo, Monaco, Courier, monospace;
+    font-size: 13px;
+    padding: 8px 10px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .gymPlanCopyBtn {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 0 16px;
+    height: 36px;
+    line-height: 36px;
+    background: #C23B22;
+    color: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  /* hoy / asistencia view (panel blanco limpio apple/linear 10x) */
+  #hoyView {
+    display: none;
+    overflow: hidden;
+    background: #F8F9FA;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  #hoyTitle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 44px;
+    line-height: 44px;
+    padding: 0 20px;
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -0.3px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+  }
+  #hoyPane {
+    position: absolute;
+    top: 45px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #F8F9FA;
+  }
+  #hoyAmPmBar {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    right: 16px;
+    height: 40px;
+    background: #E5E7EB;
+    border-radius: 10px;
+    padding: 3px;
+    box-sizing: border-box;
+  }
+  #hoyAmPm {
+    display: table;
+    width: 100%;
+    height: 34px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 2px 0;
+  }
+  .hoyAmPmBtn {
+    display: table-cell;
+    text-align: center;
+    vertical-align: middle;
+    height: 34px;
+    background: transparent;
+    color: #4B5563;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hoyAmPmBtn.on {
+    background: #FFFFFF;
+    color: #111827;
+    font-weight: 800;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);
+  }
+  #hoyDateBar {
+    position: absolute;
+    top: 54px;
+    left: 16px;
+    right: 16px;
+    height: 40px;
+    background: #FFFFFF;
+    border: 1px solid #D1D5DB;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+  .hoyDateNavBtn {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 44px;
+    line-height: 38px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #374151;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    background: #F9FAFB;
+    transition: background 0.15s ease;
+  }
+  #hoyDatePrev { left: 0; border-right: 1px solid #E5E7EB; }
+  #hoyDateNext { right: 0; border-left: 1px solid #E5E7EB; }
+  .hoyDateNavBtn.disabled {
+    color: #D1D5DB;
+    background: #F3F4F6;
+    cursor: default;
+    pointer-events: none;
+  }
+  .hoyDateCenter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 44px;
+    right: 44px;
+    line-height: 38px;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hoyDateCalIcon {
+    margin-right: 6px;
+    font-size: 15px;
+    vertical-align: middle;
+  }
+  .hoyDateNativeInput {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+    border: none;
+    background: transparent;
+  }
+  .hoyDateTodayBtn {
+    position: absolute;
+    right: 48px;
+    top: 6px;
+    height: 26px;
+    line-height: 26px;
+    padding: 0 10px;
+    background: #111827;
+    color: #FFFFFF;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 5;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  #hoySearch {
+    position: absolute;
+    top: 100px;
+    left: 16px;
+    right: 16px;
+    height: 42px;
+    box-sizing: border-box;
+    background: #FFFFFF;
+    color: #111827;
+    border: 2px solid #D1D5DB;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 14px;
+    -webkit-user-select: text;
+    user-select: text;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  #hoyCounts {
+    position: absolute;
+    top: 148px;
+    left: 16px;
+    right: 16px;
+    height: 38px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .hoyCount {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 4px 12px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 8px;
+    color: #374151;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .hoyCount b {
+    display: inline-block;
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+    margin-right: 6px;
+  }
+  .hoyCount span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #6B7280;
+  }
+  .hoyCount.si { border-color: #86EFAC; background: #F0FDF4; }
+  .hoyCount.si b { color: #15803D; }
+  .hoyCount.no { border-color: #FECACA; background: #FEF2F2; }
+  .hoyCount.no b { color: #DC2626; }
+  .hoyCount.sin { border-color: #FDE68A; background: #FFFBEB; }
+  .hoyCount.sin b { color: #D97706; }
+  #hoyMain {
+    position: absolute;
+    top: 192px;
+    left: 0;
+    right: 0;
+    bottom: 30px;
+  }
+  #hoyListWrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    background: #F8F9FA;
+  }
+  #hoyList {
+    position: relative;
+    padding: 6px 14px 36px 14px;
+  }
+  #hoyLetters {
+    display: none !important;
+  }
+  .hoySectionHeader {
+    padding: 12px 2px 6px 2px;
+  }
+  .hoySectionTitle {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .hoySectionTitle.si { color: #15803D; }
+  .hoySectionTitle.no { color: #B91C1C; }
+  .hoySectionTitle.busqueda { color: #1F2937; }
+  .hoyEmptyCard {
+    background: #FFFFFF;
+    border: 1px dashed #D1D5DB;
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    color: #6B7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .hoyRow {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .hoyRowTop {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 6px;
+  }
+  .hoyRowNameWrap {
+    display: table-cell;
+    vertical-align: middle;
+  }
+  .hoyName {
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.3px;
+    word-break: break-word;
+  }
+  .hoyRowBadgeWrap {
+    display: table-cell;
+    width: 90px;
+    vertical-align: middle;
+    text-align: right;
+  }
+  .hoyPill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .hoyPill.si {
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
+  }
+  .hoyPill.no {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+  }
+  .hoyPill.sin {
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FCD34D;
+  }
+  .hoyPill.padron {
+    background: #F3F4F6;
+    color: #4B5563;
+    border: 1px solid #E5E7EB;
+  }
+  .hoyMeta {
+    color: #6B7280;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    margin-top: 2px;
+  }
+  .hoyRow.si .hoyMeta { color: #15803D; }
+  .hoyRow.no .hoyMeta { color: #DC2626; }
+  .hoyRow.sin .hoyMeta { color: #D97706; }
+  .hoyRowNotice {
+    color: #B45309;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #FDE68A;
+  }
+  .hoyBtns {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 6px 0;
+    margin-top: 6px;
+  }
+  .hoyBtn {
+    display: table-cell;
+    height: 42px;
+    text-align: center;
+    vertical-align: middle;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    border-radius: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  .hoyBtn.si {
+    background: #F0FDF4;
+    color: #166534;
+    border: 1.5px solid #BBF7D0;
+  }
+  .hoyBtn.si.on {
+    background: #16A34A;
+    color: #FFFFFF;
+    border: 1.5px solid #15803D;
+    box-shadow: 0 2px 4px rgba(22,163,74,0.3);
+  }
+  .hoyBtn.no {
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1.5px solid #FECACA;
+  }
+  .hoyBtn.no.on {
+    background: #DC2626;
+    color: #FFFFFF;
+    border: 1.5px solid #B91C1C;
+    box-shadow: 0 2px 4px rgba(220,38,38,0.3);
+  }
+  .hoyBtn.limpiar {
+    background: #F3F4F6;
+    color: #4B5563;
+    border: 1.5px solid #E5E7EB;
+    font-size: 12px;
+  }
+  .hoyRow.ro .hoyName { color: #6B7280; }
+  #hoyStatus {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 30px;
+    line-height: 30px;
+    padding: 0 16px;
+    background: #FFFFFF;
+    border-top: 1px solid #E5E7EB;
+    color: #4B5563;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #hoyStatus.hoyError {
+    color: #DC2626;
+    font-weight: 700;
+  }
+  #hoyLogin {
+    display: none;
+    position: absolute;
+    top: 44px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 50px 24px;
+    background: #FFFFFF;
+  }
+  #hoyLoginTitle {
+    color: #111827;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  #hoyPassword {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: 52px;
+    background: #F9FAFB;
+    color: #111827;
+    border: 2px solid #D1D5DB;
+    border-radius: 8px;
+    font-size: 22px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding: 0 14px;
+    text-align: center;
+    letter-spacing: 4px;
+  }
+  #hoyLoginBtn {
+    display: block;
+    width: 100%;
+    height: 52px;
+    line-height: 52px;
+    margin-top: 14px;
+    background: #C23B22;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 1px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  #hoyLoginError {
+    margin-top: 14px;
+    text-align: center;
+    color: #DC2626;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 16px;
+  }
+
+  /* stopwatch view */
+  #swHeader {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 14px 20px;
+  }
+  #swTitle {
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 18px;
+    letter-spacing: 4px;
+  }
+  #addRow {
+    margin-top: 12px;
+  }
+  .addBtn {
+    display: inline-block;
+    width: 48%;
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 18px;
+    letter-spacing: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0 6px;
+  }
+  #addSwBtn { background: #2E6B3E; margin-right: 2%; }
+  #addTimerBtn { background: #C29A22; }
+  #swEmpty {
+    position: absolute;
+    top: 148px; /* fallback; ajustado por JS segun alto real de #swHeader */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    text-align: center;
+    color: #4A473F;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 22px;
+    line-height: 1.4;
+    padding-top: 40px;
+  }
+  #swList {
+    position: absolute;
+    top: 148px; /* fallback; ajustado por JS segun alto real de #swHeader */
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+  }
+  #swGrid {
+    position: relative;
+  }
+  .swRow {
+    position: absolute;
+    background: #141412;
+    border-top: 6px solid #2E6B3E;
+    padding: 12px 10px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .swRow .swLabel {
+    color: #2E6B3E;
+    border-bottom-color: #2E6B3E;
+  }
+  .swRow .swTime {
+    color: #2E6B3E;
+  }
+  .swRow.swTimer {
+    border-top-color: #C29A22;
+  }
+  .swRow.swTimer .swLabel {
+    color: #C29A22;
+    border-bottom-color: #C29A22;
+  }
+  .swRow.swTimer .swTime {
+    color: #C29A22;
+  }
+  .swLabel {
+    display: inline-block;
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 1px;
+    border-bottom: 1px dashed #4A473F;
+    padding-bottom: 2px;
+  }
+  .swTime {
+    display: inline-block;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 56px;
+    line-height: 1;
+    margin-top: 8px;
+    white-space: nowrap;
+  }
+  .swBtns {
+    margin-top: 8px;
+  }
+  .swBtn {
+    display: inline-block;
+    height: 40px;
+    padding: 0 10px;
+    margin: 2px;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    line-height: 40px;
+    text-align: center;
+  }
+  .swRow .swBtn:not(.swRemove) { min-width: 108px; height: 56px; line-height: 56px; font-size: 17px; }
+  .swTimer .swStart, .swTimer .swReset { min-width: 116px; }
+  .swRow .swRemove { position: absolute; top: 4px; right: 4px; z-index: 3; min-width: 48px; width: 48px; height: 44px; line-height: 44px; padding: 0; font-size: 22px; }
+  .swStart { background: #2E6B3E; }
+  .swPause { background: #C29A22; }
+  .swReset { background: #2A2A26; }
+  .swRemove { background: #5A1E14; width: 40px; padding: 0; }
+
+  /* selector de tiempo del temporizador (un toque, sin teclado) */
+  #presetOverlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 20;
+  }
+  #presetCard {
+    position: absolute;
+    top: 16px; left: 16px; right: 16px; bottom: 16px;
+    background: #141412;
+    border: 1px solid #2A2A26;
+    padding: 52px 16px 16px;
+    overflow-y: auto;
+  }
+  #presetCloseBtn { position: absolute; top: 8px; right: 8px; width: 48px; height: 44px; line-height: 44px; text-align: center; color: #FFF; background: #5A1E14; font-size: 26px; font-weight: bold; z-index: 2; }
+  #presetTitle {
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  .presetBtn {
+    display: inline-block;
+    width: 31%;
+    margin: 0 2% 10px 0;
+    height: 60px;
+    line-height: 60px;
+    text-align: center;
+    background: #0A0A09;
+    border: 2px solid #C29A22;
+    color: #C29A22;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 22px;
+  }
+  #presetCustomTitle {
+    color: #7A7568;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin: 6px 0 10px 0;
+  }
+  .presetStepper {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 8px;
+  }
+  .presetStepperLabel {
+    display: table-cell;
+    width: 64px;
+    vertical-align: middle;
+    color: #C29A22;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .presetStepBtn {
+    display: table-cell;
+    height: 60px;
+    vertical-align: middle;
+    text-align: center;
+    background: #C29A22;
+    color: #0A0A09;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 32px;
+  }
+  .presetStepVal {
+    display: table-cell;
+    width: 88px;
+    vertical-align: middle;
+    text-align: center;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 34px;
+  }
+  #presetStartBtn {
+    display: block;
+    margin-top: 6px;
+    height: 54px;
+    line-height: 54px;
+    text-align: center;
+    background: #2E6B3E;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 20px;
+    letter-spacing: 2px;
+  }
+  #presetCancelBtn {
+    display: block;
+    margin-top: 10px;
+    height: 48px;
+    line-height: 48px;
+    text-align: center;
+    background: #5A1E14;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 2px;
+  }
+
+  /* calculadora estilo iPhone (pestaña dentro de Rutina) */
+  #rutinaCalcPane {
+    padding: 8px 12px 12px 12px;
+    background: #0A0A09;
+  }
+  .calcPhone {
+    width: 100%;
+  }
+  .calcDisplayWrap {
+    text-align: right;
+    padding: 10px 8px 16px 8px;
+    min-height: 80px;
+  }
+  #calcDisplay {
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: 200;
+    font-size: 64px;
+    line-height: 1;
+    overflow: hidden;
+    word-wrap: break-word;
+  }
+  .calcPad {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 8px;
+  }
+  .calcKey {
+    height: 72px;
+    text-align: center;
+    vertical-align: middle;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 28px;
+    -webkit-border-radius: 36px;
+    border-radius: 36px;
+  }
+  .calcDigit {
+    background: #EDE9DF;
+    color: #0A0A09;
+  }
+  .calcUtil {
+    background: #3A3934;
+    color: #EDE9DF;
+  }
+  .calcOp {
+    background: #C29A22;
+    color: #0A0A09;
+  }
+  .calcOp.calcOpOn {
+    background: #EDE9DF;
+    color: #C29A22;
+  }
+
+  /* asistente / chat (integrado en gym) */
+  #asistenteOfficeWrap {
+    position: absolute;
+    top: 4px;
+    left: 16px;
+    right: 16px;
+    height: 250px;
+    background: #080A10;
+    border: 1px solid #16241D;
+    overflow: hidden;
+  }
+  #asistenteOfficeHead {
+    height: 24px;
+    line-height: 24px;
+    padding: 0 8px;
+    background: #05070B;
+    border-bottom: 1px solid #101620;
+    font-family: monospace, Courier, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    color: #3CD070;
+    letter-spacing: 1px;
+  }
+  #asistenteOfficeLiveBadge {
+    float: right;
+    background: #C23B22;
+    color: #EDE9DF;
+    font-size: 8px;
+    font-weight: bold;
+    padding: 1px 4px;
+    -webkit-border-radius: 2px;
+    border-radius: 2px;
+    margin-top: 4px;
+    line-height: 12px;
+    letter-spacing: 1px;
+  }
+  #asistenteOfficeCanvas {
+    display: block;
+    width: 100%;
+    height: 250px;
+    background: #080A10;
+    cursor: pointer;
+  }
+  #asistenteChatWrap {
+    position: absolute;
+    top: 285px;
+    left: 16px;
+    right: 16px;
+    bottom: 92px;
+    overflow-y: scroll;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 6px;
+  }
+  #asistenteChatList {
+    width: 100%;
+  }
+  .asistenteMsgItem {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+  }
+  .asistenteMsgUser {
+    background: #1C1B17;
+    border-left: 3px solid #7A7568;
+    color: #EDE9DF;
+  }
+  .asistenteMsgBot {
+    background: #141412;
+    border-left: 3px solid #C23B22;
+    color: #EDE9DF;
+  }
+  .asistenteMsgMeta {
+    font-size: 11px;
+    color: #7A7568;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+  .asistenteMsgMeta.bot {
+    color: #C23B22;
+  }
+  .asistenteMsgBody {
+    font-size: 16px;
+    line-height: 1.45;
+    font-family: Helvetica, Arial, sans-serif;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  #asistenteInputRow {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 24px;
+    height: 60px;
+  }
+  #asistenteInput {
+    width: 100%;
+    height: 56px;
+    background: #141412;
+    color: #EDE9DF;
+    border: 1px solid #2A2A26;
+    font-size: 18px;
+    font-family: Helvetica, Arial, sans-serif;
+    padding: 0 14px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  #asistenteSendBtn {
+    height: 56px;
+    line-height: 56px;
+    text-align: center;
+    background: #C23B22;
+    color: #EDE9DF;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 2px;
+    font-family: Helvetica, Arial, sans-serif;
+    cursor: pointer;
+  }
+  #asistenteStatus {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 4px;
+    height: 18px;
+    color: #7A7568;
+    font-size: 11px;
+    font-family: Helvetica, Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* antigravity remote control view (iPad 1 ES5 + Mobile responsive) */
+  #remotoView {
+    overflow-y: auto;
+    padding: 12px 14px;
+    background: #0A0A09;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+  .remotoCard {
+    background: #141412;
+    border: 1px solid #2A2A26;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .remotoHeaderTitle {
+    font-size: 13px;
+    font-weight: bold;
+    color: #EDE9DF;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .remotoHeaderBadge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    background: #142921;
+    color: #3CD070;
+    border: 1px solid #3CD070;
+    -webkit-border-radius: 2px;
+    border-radius: 2px;
+    margin-left: 6px;
+  }
+  .remotoBtnLaunch {
+    display: block;
+    width: 100%;
+    padding: 14px 10px;
+    background: #C23B22;
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid #E04428;
+    -webkit-border-radius: 4px;
+    border-radius: 4px;
+    margin: 10px 0 6px 0;
+    cursor: pointer;
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+  }
+  .remotoBtnLaunch:active, .remotoBtnLaunch:hover {
+    background: #D94528;
+  }
+  .remotoRefreshBtnSm {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #1E1D19;
+    color: #A39E93;
+    border: 1px solid #3A3830;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .remotoInfoGrid {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-top: 10px;
+    font-size: 11px;
+    border-top: 1px solid #222;
+    padding-top: 8px;
+  }
+  .remotoInfoCell {
+    display: table-cell;
+    padding: 4px 6px;
+    vertical-align: top;
+  }
+  .remotoInfoLabel {
+    color: #7A7568;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .remotoInfoValue {
+    color: #EDE9DF;
+    font-weight: bold;
+    font-family: monospace;
+    font-size: 11px;
+    word-break: break-all;
+  }
+  .remotoNotice {
+    padding: 10px 12px;
+    background: #171512;
+    border-left: 3px solid #38BDF8;
+    color: #C2BBB0;
+    font-size: 12px;
+    line-height: 17px;
+    margin-bottom: 12px;
+  }
+  #remotoConsoleWrap {
+    background: #080A10;
+    border: 1px solid #1E293B;
+    padding: 12px;
+    margin-bottom: 20px;
+  }
+  #remotoConsoleTitle {
+    color: #3CD070;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  #remotoConsoleLog {
+    height: 120px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 12px;
+    color: #94A3B8;
+    background: #020617;
+    border: 1px solid #0F172A;
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+  .remotoLogLine {
+    margin-bottom: 4px;
+    word-wrap: break-word;
+  }
+  .remotoLogLine.user { color: #38BDF8; }
+  .remotoLogLine.agent { color: #3CD070; }
+  .remotoLogLine.system { color: #F59E0B; }
+  #remotoInputTable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  #remotoInput {
+    width: 100%;
+    height: 44px;
+    background: #141412;
+    color: #EDE9DF;
+    border: 1px solid #2A2A26;
+    font-size: 15px;
+    padding: 0 10px;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  #remotoSendBtn {
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    background: #C23B22;
+    color: #EDE9DF;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+  }
+
+  #personalizadosView { position:absolute; top:0; left:0; right:0; bottom:56px; bottom:calc(56px + env(safe-area-inset-bottom, 0px)); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 16px 80px 16px; background:#11110F; color:#EDE9DF; font-family:Helvetica,Arial,sans-serif; }
+  .personalTitle { font-size:22px; font-weight:bold; letter-spacing:.4px; color:#F0C36D; margin:4px 0 12px; }
+  .personalStatus { min-height:24px; color:#F0C36D; font-size:14px; padding:4px 0; }
+  .personalMuted { color:#B8B3A8; font-size:14px; line-height:1.45; }
+  .personalStudents { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+  .personalStudentBtn, .personalBtn { min-height:58px; border:1px solid #51483A; border-radius:10px; background:#24211C; color:#FFF; font-weight:bold; padding:12px; font-size:17px; cursor:pointer; }
+  .personalStudentBtn.addCandidate { background:#1D2820; border-color:#42634A; }
+  .personalStudentBtn:disabled { opacity:.55; cursor:default; }
+  .personalStudentBtn.active { border-color:#F0C36D; background:#4B3023; color:#FFE3A1; }
+  .personalStudentName { display:block; }
+  .personalStudentState { display:block; margin-top:5px; color:#B8B3A8; font-size:11px; letter-spacing:.35px; }
+  .personalStudentState.confirmed { color:#8ED39A; }
+  .personalStudentMembresia { display:inline-block; margin-top:5px; padding:2px 6px; border-radius:4px; font-size:10px; letter-spacing:.3px; background:#2B2923; color:#D0CABE; }
+  .personalStudentMembresia.ok { background:#1A3321; color:#8ED39A; }
+  .personalStudentMembresia.blocked { background:#451B18; color:#FCA5A5; }
+  .personalMembresiaBanner { margin:0 0 10px; padding:10px 12px; border:1px solid #C23B22; border-radius:8px; background:#2C1411; color:#FECACA; font-size:13px; font-weight:bold; line-height:1.4; }
+  .personalIdentitySummary { margin:-2px 0 12px; padding:8px 10px; border:1px solid #39362F; border-radius:8px; background:#171614; color:#D0CABE; font-size:13px; line-height:1.45; }
+  .personalIdentitySummary:empty { display:none; }
+  .personalBtn { background:#A72E1D; border:0; }
+  .personalBtn.secondary { background:#35332E; }
+  .personalField { width:100%; min-height:52px; box-sizing:border-box; border:1px solid #4A473F; border-radius:8px; background:#0E0E0D; color:#FFF; padding:12px; font-size:17px; }
+  #personalText { display:block; min-height:250px; margin:10px 0; line-height:1.45; resize:vertical; -webkit-user-select:text; user-select:text; }
+  .personalActions { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .personalHistory { white-space:pre-wrap; word-wrap:break-word; color:#EDE9DF; font-size:16px; line-height:1.5; }
+  .personalHistoryCard { border-top:1px solid #34322C; margin-top:12px; padding-top:12px; }
+  .tab-short { display: none; }
+  @media (max-width:700px) {
+    #personalizadosView { padding:10px; }
+    .personalStudents { gap:8px; }
+    .personalActions { gap:8px; }
+    #personalText { min-height:220px; }
+    .tab-full { display: none; }
+    .tab-short { display: inline; }
+  }
+
+  /* Adaptación responsive para botones y controles en pantallas medianas y móviles */
+  @media (max-width: 768px) {
+    .tab {
+      font-size: 10px;
+      letter-spacing: 0;
+      padding: 0 1px;
+    }
+    .rutinaBtn {
+      font-size: 11px;
+      letter-spacing: 0;
+      padding: 0 2px;
+    }
+    .addBtn {
+      font-size: 14px;
+      height: 50px;
+      line-height: 50px;
+      padding: 0 4px;
+    }
+    .swRow .swBtn:not(.swRemove) {
+      min-width: 86px;
+      height: 48px;
+      line-height: 48px;
+      font-size: 15px;
+    }
+    .personalStudentBtn, .personalBtn {
+      min-height: 48px;
+      font-size: 14px;
+      padding: 8px 6px;
+    }
+    #rutinaLegacyCopyAmBtn, #rutinaLegacyCopyPmBtn {
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .tab {
+      font-size: 8.5px;
+      letter-spacing: -0.2px;
+      padding: 0 1px;
+    }
+    .rutinaBtn {
+      font-size: 10px;
+      letter-spacing: 0;
+      padding: 0 1px;
+    }
+    #rutinaLegacyCopyAmBtn, #rutinaLegacyCopyPmBtn {
+      font-size: 9px;
+      letter-spacing: 0;
+    }
+    .addBtn {
+      font-size: 11px;
+      height: 44px;
+      line-height: 44px;
+      letter-spacing: 0;
+      padding: 0 2px;
+    }
+    .swRow .swBtn:not(.swRemove) {
+      min-width: 68px;
+      height: 42px;
+      line-height: 42px;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+    .gymFilterBtn {
+      padding: 5px 6px;
+      font-size: 10px;
+      letter-spacing: 0;
+      margin-right: 2px;
+    }
+    .gymActionBtn {
+      width: 76px;
+      font-size: 10px;
+    }
+    .personalStudentBtn, .personalBtn {
+      min-height: 42px;
+      font-size: 12px;
+      padding: 6px 4px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .tab {
+      font-size: 7.5px;
+      letter-spacing: -0.3px;
+      padding: 0;
+    }
+    .rutinaBtn {
+      font-size: 9px;
+    }
+    .addBtn {
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div style="position:absolute;z-index:9999;top:0;left:0;background:#fff;color:#000;padding:8px;font:20px Helvetica">PRUEBA B · SIN SCRIPTS</div>
+<div id="topBar">
+  <div id="topBrand">IRONCROSS · OS</div>
+  <div id="topClock">--:--:--</div>
+  <div id="topRight"></div>
+</div>
+
+<div id="loginOverlay" style="display:none;">
+  <div id="loginCard">
+    <div id="gymLoginTitle">IRONCROSS OS · ACCESO</div>
+    <div class="gymLoginSubtitle">Consola Operativa unificada para iPad 1</div>
+    <input type="password" id="gymPassword" placeholder="Clave de 7 dígitos" autocomplete="off" inputmode="numeric">
+    <div id="gymLoginBtn">INGRESAR</div>
+    <div id="gymLoginError">&nbsp;</div>
+  </div>
+</div>
+
+<div id="views">
+  <!-- 1. DASHBOARD / RESUMEN -->
+  <div id="dashboardView" style="display:none;">
+    <div style="font-size:22px; font-weight:800; color:#111827; letter-spacing:-0.5px; margin:4px 0 16px 0;">PANEL DE CONTROL · IRONCROSS</div>
+    <div id="gymKpis">
+      <div class="gymKpiCard kpiIngresos">
+        <div class="gymKpiLabel">INGRESOS ESTE MES</div>
+        <div id="kpiIngresosVal" class="gymKpiVal">$0</div>
+        <div id="kpiIngresosSub" class="gymKpiSub">0 pagos</div>
+      </div>
+      <div class="gymKpiCard kpiActivos">
+        <div class="gymKpiLabel">ALUMNOS ACTIVOS</div>
+        <div id="kpiActivosVal" class="gymKpiVal">0</div>
+        <div class="gymKpiSub">Plan vigente</div>
+      </div>
+      <div class="gymKpiCard kpiPorVencer">
+        <div class="gymKpiLabel">POR VENCER</div>
+        <div id="kpiPorVencerVal" class="gymKpiVal">0</div>
+        <div class="gymKpiSub">Próximos días</div>
+      </div>
+      <div class="gymKpiCard kpiVencidos">
+        <div class="gymKpiLabel">VENCIDOS</div>
+        <div id="kpiVencidosVal" class="gymKpiVal">0</div>
+        <div class="gymKpiSub">Por cobrar</div>
+      </div>
+      <div class="gymKpiCard kpiSinPlan">
+        <div class="gymKpiLabel">SIN PLAN</div>
+        <div id="kpiSinPlanVal" class="gymKpiVal">0</div>
+        <div class="gymKpiSub">Registrados</div>
+      </div>
+    </div>
+
+    <!-- Catálogo de Planes VirtualPOS -->
+    <div style="padding:16px 0 6px 0; font-size:14px; font-weight:800; color:#374151; letter-spacing:0.5px; text-transform:uppercase;">
+      PLANES Y ENLACES DE PAGO VIRTUALPOS
+    </div>
+    <div id="gymPlanes"></div>
+  </div>
+
+  <!-- 2. ALUMNOS -->
+  <div id="alumnosView" style="display:none;">
+    <div style="font-size:22px; font-weight:800; color:#111827; letter-spacing:-0.5px; margin:4px 0 16px 0;">DIRECTORIO DE ALUMNOS</div>
+    <div id="gymToolbar">
+      <div id="gymFilters">
+        <div id="gymFilterTodos" class="gymFilterBtn active">TODOS</div>
+        <div id="gymFilterActivos" class="gymFilterBtn">ACTIVOS</div>
+        <div id="gymFilterPorVencer" class="gymFilterBtn">POR VENCER</div>
+        <div id="gymFilterVencidos" class="gymFilterBtn">VENCIDOS</div>
+        <div id="gymFilterSinPlan" class="gymFilterBtn">SIN PLAN</div>
+      </div>
+      <div style="display:table-cell; vertical-align:middle; padding:0 8px;">
+        <input type="text" id="gymSearch" placeholder="Buscar alumno o plan..." autocomplete="off">
+      </div>
+      <div id="gymRefreshBtn" class="gymActionBtn">ACTUALIZAR</div>
+    </div>
+    <div id="gymList"></div>
+    <div id="gymStatus">&nbsp;</div>
+  </div>
+
+  <!-- 3. PAGOS -->
+  <div id="pagosView" style="display:none;">
+    <div style="font-size:22px; font-weight:800; color:#111827; letter-spacing:-0.5px; margin:4px 0 16px 0;">HISTORIAL DE PAGOS</div>
+    <div id="pagosList"></div>
+    <div id="pagosStatus">&nbsp;</div>
+  </div>
+
+  <!-- 4. ASISTENTE -->
+  <div id="asistenteView" style="display:none;">
+    <div id="asistenteOfficeWrap">
+      <div id="asistenteOfficeHead">
+        <span style="color:#3CD070;">●</span> HQ NICOLA OS · SALA DE MANDO ISOMÉTRICA
+        <span id="asistenteOfficeLiveBadge">ISOMETRIC 2.5D</span>
+        <span id="btnOfficeConsejo" style="float:right; margin-right:6px; background:#261738; color:#D8B4FE; border:1px solid #942EE0; font-size:8px; font-weight:bold; padding:1px 6px; cursor:pointer; -webkit-border-radius:2px; border-radius:2px; margin-top:3px; line-height:12px;">🏛️ CONSEJO</span>
+        <span id="btnOfficeDetalle" style="float:right; margin-right:6px; background:#142921; color:#3CD070; border:1px solid #3CD070; font-size:8px; font-weight:bold; padding:1px 6px; cursor:pointer; -webkit-border-radius:2px; border-radius:2px; margin-top:3px; line-height:12px;">📊 DATOS EN VIVO</span>
+      </div>
+      <canvas id="asistenteOfficeCanvas" width="992" height="250"></canvas>
+    </div>
+    <div id="asistenteChatWrap">
+      <div id="asistenteChatList"></div>
+    </div>
+    <div id="asistenteInputRow">
+      <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+        <tr>
+          <td style="padding-right:8px;">
+            <input type="text" id="asistenteInput" placeholder="Escribe a Mario / IronBot / Glenn..." autocomplete="off">
+          </td>
+          <td style="width:110px;">
+            <div id="asistenteSendBtn">ENVIAR</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+    <div id="asistenteStatus">&nbsp;</div>
+  </div>
+
+  <!-- 5. RELOJ GIGANTE -->
+  <div id="clockView" style="display:none;">
+    <div id="wrap">
+      <div id="clock">--:--:--</div>
+      <div id="brand">IRONCROSS</div>
+    </div>
+  </div>
+
+  <!-- 6. CRONOMETROS Y TEMPORIZADORES -->
+  <div id="stopwatchView" style="display:none;">
+    <div id="swHeader">
+      <div id="swTitle">CRONOMETROS Y TEMPORIZADORES</div>
+      <div id="addRow">
+        <div id="addSwBtn" class="addBtn">+ CRONOMETRO</div>
+        <div id="addTimerBtn" class="addBtn">+ TEMPORIZADOR</div>
+      </div>
+    </div>
+    <div id="swEmpty">Toca "+ CRONOMETRO" para tomar un tiempo,<br>o "+ TEMPORIZADOR" para una cuenta regresiva</div>
+    <div id="swList"><div id="swGrid"></div></div>
+
+    <div id="presetOverlay" style="display:none;">
+      <div id="presetCard">
+        <div id="presetCloseBtn" role="button" aria-label="Cerrar temporizador">×</div>
+        <div id="presetTitle">ELEGIR TIEMPO</div>
+        <div id="presetGrid"></div>
+        <div id="presetCustomTitle">PERSONALIZADO</div>
+        <div class="presetStepper">
+          <div class="presetStepperLabel">MIN</div>
+          <div id="presetMinMinus" class="presetStepBtn">−</div>
+          <div id="presetMinVal" class="presetStepVal">0</div>
+          <div id="presetMinPlus" class="presetStepBtn">+</div>
+        </div>
+        <div class="presetStepper">
+          <div class="presetStepperLabel">SEG</div>
+          <div id="presetSecMinus" class="presetStepBtn">−</div>
+          <div id="presetSecVal" class="presetStepVal">30</div>
+          <div id="presetSecPlus" class="presetStepBtn">+</div>
+        </div>
+        <div id="presetStartBtn">INICIAR</div>
+        <div id="presetCancelBtn">CANCELAR</div>
+      </div>
+    </div>
+  </div>
+  <div id="hoyView" style="display:none;">
+    <div id="hoyTitle">ASISTENCIA · HOY</div>
+    <div id="hoyLogin">
+      <div id="hoyLoginTitle">HOY — INGRESAR CLAVE</div>
+      <input type="password" id="hoyPassword" placeholder="Clave" autocomplete="off">
+      <div id="hoyLoginBtn">ENTRAR</div>
+      <div id="hoyLoginError">&nbsp;</div>
+    </div>
+    <div id="hoyPane">
+      <div id="hoyAmPmBar">
+        <div id="hoyAmPm">
+          <div id="hoyBtnAm" class="hoyAmPmBtn">AM</div>
+          <div id="hoyBtnPm" class="hoyAmPmBtn">PM</div>
+        </div>
+      </div>
+      <div id="hoyDateBar">
+        <div id="hoyDatePrev" class="hoyDateNavBtn" title="Día anterior">‹</div>
+        <div id="hoyDateCenter" class="hoyDateCenter">
+          <span class="hoyDateCalIcon">📅</span>
+          <span id="hoyDateText">HOY · Sábado 7 Nov</span>
+          <input type="date" id="hoyDatePicker" class="hoyDateNativeInput" aria-label="Elegir fecha">
+        </div>
+        <div id="hoyDateNext" class="hoyDateNavBtn disabled" title="Día siguiente">›</div>
+        <div id="hoyDateTodayBtn" class="hoyDateTodayBtn" style="display:none;">HOY</div>
+      </div>
+      <input type="text" id="hoySearch" placeholder="🔍 Buscar alumno para agregar a la clase..." autocomplete="off">
+      <div id="hoyCounts"></div>
+      <div id="hoyMain">
+        <div id="hoyListWrap">
+          <div id="hoyList"></div>
+        </div>
+        <div id="hoyLetters"></div>
+      </div>
+      <div id="hoyStatus">&nbsp;</div>
+    </div>
+  </div>
+  <div id="rutinaView" style="display:none;">
+    <div id="rutinaHeader">
+      <div id="rutinaTitle">RUTINAS</div>
+      <div id="rutinaDays"></div>
+      <div id="rutinaJornadas" aria-label="Jornada de la rutina">
+        <div id="rutinaJornadaAM" class="rutinaJornadaBtn" aria-label="Jornada AM">AM</div>
+        <div id="rutinaJornadaPM" class="rutinaJornadaBtn" aria-label="Jornada PM">PM</div>
+      </div>
+      <div id="rutinaWeekNav">
+        <div id="rutinaWeekPrev" role="button" aria-label="Semana anterior">‹</div>
+        <div id="rutinaWeekLabel">SEMANA ACTUAL</div>
+        <div id="rutinaWeekNext" role="button" aria-label="Semana siguiente">›</div>
+        <div id="rutinaCalendarOpen" role="button" aria-label="Abrir calendario">▦</div>
+      </div>
+      <div id="rutinaWeekDays"></div>
+      <div id="rutinaCalendar" style="display:none;">
+        <div id="rutinaCalendarHead">
+          <div id="rutinaCalendarPrev" class="calendarMonthBtn" role="button" aria-label="Mes anterior">‹</div>
+          <div id="rutinaCalendarMonth">MES</div>
+          <div id="rutinaCalendarNext" class="calendarMonthBtn" role="button" aria-label="Mes siguiente">›</div>
+          <div id="rutinaCalendarClose" role="button" aria-label="Cerrar calendario">×</div>
+        </div>
+        <div id="rutinaCalendarGrid"></div>
+      </div>
+    </div>
+    <div id="rutinaSubBar">
+      <div id="rutinaSubDia" class="rutinaSub active">RUTINA</div>
+      <div id="rutinaSubCalc" class="rutinaSub">CALCULADORA</div>
+    </div>
+    <div id="rutinaBody">
+      <textarea id="rutinaText"></textarea>
+      <div id="rutinaBtnRow">
+        <div id="rutinaCopyBtn" class="rutinaBtn">COPIAR</div>
+        <div id="rutinaDictarBtn" class="rutinaBtn">🎤 DICTAR</div>
+        <div id="rutinaIronbotBtn" class="rutinaBtn">⚡ IRONBOT</div>
+        <div id="rutinaSaveBtn" class="rutinaBtn">GUARDAR</div>
+      </div>
+      <div id="rutinaLegacyActionRow" style="display:none; position:absolute; left:16px; right:16px; bottom:10px; height:44px;">
+        <div id="rutinaLegacyCopyAmBtn" class="rutinaBtn" style="width:49%; background:#5A5030; margin-right:2%;">USAR COMO BASE · AM</div>
+        <div id="rutinaLegacyCopyPmBtn" class="rutinaBtn" style="width:49%; background:#5A5030;">USAR COMO BASE · PM</div>
+      </div>
+      <div id="rutinaStatus">&nbsp;</div>
+    </div>
+    <div id="rutinaCalcPane" style="display:none;">
+      <div class="calcPhone">
+        <div class="calcDisplayWrap">
+          <div id="calcDisplay">0</div>
+        </div>
+        <table class="calcPad">
+          <tr>
+            <td class="calcKey calcUtil" id="calcAc" colspan="3">AC</td>
+            <td class="calcKey calcOp" id="calcDiv">÷</td>
+          </tr>
+          <tr>
+            <td class="calcKey calcDigit" id="calc7">7</td>
+            <td class="calcKey calcDigit" id="calc8">8</td>
+            <td class="calcKey calcDigit" id="calc9">9</td>
+            <td class="calcKey calcOp" id="calcMul">×</td>
+          </tr>
+          <tr>
+            <td class="calcKey calcDigit" id="calc4">4</td>
+            <td class="calcKey calcDigit" id="calc5">5</td>
+            <td class="calcKey calcDigit" id="calc6">6</td>
+            <td class="calcKey calcOp" id="calcSub">−</td>
+          </tr>
+          <tr>
+            <td class="calcKey calcDigit" id="calc1">1</td>
+            <td class="calcKey calcDigit" id="calc2">2</td>
+            <td class="calcKey calcDigit" id="calc3">3</td>
+            <td class="calcKey calcOp" id="calcAdd">+</td>
+          </tr>
+          <tr>
+            <td class="calcKey calcDigit" id="calc0" colspan="2">0</td>
+            <td class="calcKey calcDigit" id="calcDot">.</td>
+            <td class="calcKey calcOp" id="calcEq">=</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. ANTIGRAVITY REMOTE CONTROL -->
+  <div id="personalizadosView" style="display:none;">
+    <div class="personalTitle">Personalizado</div>
+    <div id="personalStatus" class="personalStatus" role="status">Consultando padrón de alumnos…</div>
+    <button id="personalLogin" class="personalBtn" type="button" style="display:none; margin-bottom:10px;">INICIAR SESIÓN DE OFICINA</button>
+    <button id="personalAddStudent" class="personalBtn secondary" type="button" style="width:100%; margin-bottom:10px;">+ Agregar alumno personalizado</button>
+    <div id="personalSearchPanel" style="display:none;">
+      <input id="personalSearch" class="personalField" type="search" placeholder="Buscar en el padrón" aria-label="Buscar alumno en el padrón" autocomplete="off">
+      <div id="personalSearchResults" class="personalStudents" role="group" aria-label="Resultados de búsqueda" style="margin-top:8px;"></div>
+    </div>
+    <div id="personalStudents" class="personalStudents" role="group" aria-label="Alumnos"></div>
+    <div id="personalIdentitySummary" class="personalIdentitySummary" role="status" aria-live="polite"></div>
+    <div id="personalMembresiaBanner" class="personalMembresiaBanner" style="display:none;" role="alert"></div>
+    <div id="personalSelectedLabel" class="personalMuted">Selecciona un alumno de la lista.</div>
+    <textarea id="personalText" class="personalField" maxlength="20000" placeholder="Escribe aquí el entrenamiento realizado…" aria-label="Contenido del entrenamiento" disabled></textarea>
+    <div class="personalActions">
+      <button id="personalSave" class="personalBtn" type="button" disabled>Guardar sesión</button>
+      <button id="personalLast" class="personalBtn secondary" type="button" disabled>Ver última sesión</button>
+    </div>
+    <button id="personalNew" class="personalBtn secondary" type="button" style="display:none; width:100%; margin-top:8px;">Nueva sesión</button>
+    <div id="personalLatest" class="personalHistory" aria-live="polite" style="margin-top:14px;"></div>
+  </div>
+  <div id="remotoView" style="display:none;">
+    <div class="remotoCard">
+      <div class="remotoHeaderTitle">
+        <span>●</span> ANTIGRAVITY REMOTE CONTROL
+        <span id="remotoStatusBadge" class="remotoHeaderBadge">VERIFICANDO...</span>
+      </div>
+      <a id="remotoExternalBtn" href="https://antigravity.google.com" target="_blank" class="remotoBtnLaunch">
+        🚀 ABRIR EN ANTIGRAVITY.GOOGLE.COM ↗
+      </a>
+      <span id="remotoRefreshBtn" class="remotoRefreshBtnSm">⟳ ACTUALIZAR ESTADO</span>
+      <div class="remotoInfoGrid">
+        <div class="remotoInfoCell">
+          <span class="remotoInfoLabel">MÁQUINA / INSTANCIA</span>
+          <span id="remotoInstanceName" class="remotoInfoValue">macbook-air-de-nicolas-local-golden-planet</span>
+        </div>
+        <div class="remotoInfoCell">
+          <span class="remotoInfoLabel">URL OFICIAL</span>
+          <span id="remotoUrl" class="remotoInfoValue">https://antigravity.google.com</span>
+        </div>
+        <div class="remotoInfoCell">
+          <span class="remotoInfoLabel">ESTADO DEL DAEMON</span>
+          <span id="remotoDaemonText" class="remotoInfoValue" style="color:#3CD070;">ACTIVE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="remotoNotice">
+      <strong>Aviso de seguridad y acceso móvil:</strong>
+      Google prohíbe incrustar Antigravity en marcos internos (Error 403 por seguridad <code>X-Frame-Options</code>). Pulsa <strong>"🚀 ABRIR EN ANTIGRAVITY.GOOGLE.COM ↗"</strong> para acceder a la interfaz oficial de Google con tu cuenta. Para controlar sesiones sin salir de RelojIron, usa la <strong>Consola Remota por Lenguaje</strong> a continuación.
+    </div>
+
+    <!-- Consola Remota por Lenguaje -->
+    <div id="remotoConsoleWrap">
+      <div id="remotoConsoleTitle">
+        ⚡ CONSOLA DE CONTROL REMOTO POR CONECTOR DE LENGUAJE (FAST PATH)
+      </div>
+      <div id="remotoConsoleLog">
+        <div class="remotoLogLine system">[SISTEMA] Conector listo. Puedes emitir instrucciones a la sesión de Antigravity o consultar a Nicola OS.</div>
+      </div>
+      <table id="remotoInputTable">
+        <tr>
+          <td style="padding-right:8px;">
+            <input type="text" id="remotoInput" placeholder="Escribe instrucción para Antigravity o Nicola OS..." autocomplete="off">
+          </td>
+          <td style="width:120px;">
+            <div id="remotoSendBtn">ENVIAR ORDEN</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<audio id="beepSound" preload="none" src="data:audio/wav;base64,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" style="display:none;"></audio>
+
+<div id="tabBar">
+  <div id="tabClock" class="tab active">RELOJ</div>
+  <div id="tabStopwatch" class="tab">TEMPORIZADOR</div>
+  <div id="tabRutina" class="tab">RUTINA</div>
+  <div id="tabPersonalizados" class="tab">PERSONALIZADO</div>
+  <div id="tabHoy" class="tab">ASISTENCIA</div>
+  <div id="tabDashboard" class="tab">PANEL</div>
+  <div id="tabAlumnos" class="tab">ALUMNOS</div>
+  <div id="tabPagos" class="tab">PAGOS</div>
+  <div id="tabAsistente" class="tab" style="display:none !important;">🏛️ OFICINA</div>
+  <div id="tabRemoto" class="tab" style="display:none !important;">⚡ AGY</div>
+</div>
+
+
+</body>
+</html>
