@@ -1637,8 +1637,13 @@
     border: 1px solid #3A3730;
     -webkit-border-radius: 8px;
     border-radius: 8px;
-    -webkit-appearance: none;
-    appearance: none;
+  }
+  .presetHint {
+    color: #6E695C;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
   }
   .presetUnidad {
     display: inline-block;
@@ -2345,6 +2350,7 @@
         <div id="presetGrid"></div>
         <div id="presetCustomTitle">PERSONALIZADO</div>
         <div id="presetRueda">
+          <div class="presetHint">Toca los numeros y gira la rueda</div>
           <select id="presetMinSel" class="presetSelect"></select>
           <span class="presetUnidad">min</span>
           <select id="presetSecSel" class="presetSelect"></select>
