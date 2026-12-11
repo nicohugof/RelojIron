@@ -90,6 +90,8 @@
     right: 0;
     bottom: 56px;
   }
+  body.reloj-grande #topBar { display: none; }
+  body.reloj-grande #views { top: 0; }
   #clockView, #stopwatchView, #rutinaView, #dashboardView, #alumnosView, #pagosView, #asistenteView, #hoyView, #remotoView, #personalizadosView {
     position: absolute;
     top: 0;
@@ -2523,14 +2525,10 @@
 
     clock.style.fontSize = nuevo + 'px';
     if (brand) {
-      brand.style.fontSize = Math.round(nuevo * 0.34) + 'px';
-      brand.style.letterSpacing = Math.round(nuevo * 0.08) + 'px';
-      brand.style.marginTop = Math.round(nuevo * 0.10) + 'px';
+      brand.style.fontSize = Math.round(nuevo * 0.20) + 'px';
+      brand.style.letterSpacing = Math.round(nuevo * 0.05) + 'px';
+      brand.style.marginTop = Math.round(nuevo * 0.08) + 'px';
     }
-    try {
-      var sonda = new Image();
-      sonda.src = '/api/reloj/estado?dbg=1&w=' + vw + '&h=' + vh + '&fs=' + nuevo + '&aw=' + ancho100 + '&ah=' + alto100 + '&cw=' + (clock.offsetWidth || 0);
-    } catch (e) {}
   }
 
   tick();
@@ -2576,6 +2574,7 @@
   var previousTab = 'rutina';
 
   function hideAllViews() {
+    document.body.className = document.body.className.replace(/\s*reloj-grande/g, '');
     if (dashboardView) { dashboardView.style.display = 'none'; }
     if (alumnosView) { alumnosView.style.display = 'none'; }
     if (pagosView) { pagosView.style.display = 'none'; }
@@ -2668,6 +2667,7 @@
     hideAllViews();
     if (clockView) { clockView.style.display = 'table'; }
     if (tabClock) { tabClock.className = 'tab active'; }
+    document.body.className += ' reloj-grande';
     fitClock();
     setTimeout(fitClock, 250);
     setTimeout(fitClock, 1000);
