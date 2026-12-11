@@ -1445,6 +1445,20 @@
 
   }
   #addSwBtn { margin-right: 8px; }
+  .swEmptyBtn {
+    display: inline-block;
+    height: 64px;
+    line-height: 64px;
+    padding: 0 26px;
+    color: #B8B3A8;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 15px;
+    letter-spacing: 2px;
+    border: 1px dashed #3A3730;
+    -webkit-border-radius: 12px;
+    border-radius: 12px;
+  }
   #swEmpty {
     position: absolute;
     top: 148px;
@@ -4539,6 +4553,11 @@
   var swList = document.getElementById('swList');
   var swGrid = document.getElementById('swGrid');
   var swEmpty = document.getElementById('swEmpty');
+  if (swEmpty) {
+    swEmpty.addEventListener('click', function () {
+      if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
+    }, false);
+  }
   var addSwBtn = document.getElementById('addSwBtn');
   var addTimerBtn = document.getElementById('addTimerBtn');
   var stopwatches = [];
@@ -4693,8 +4712,8 @@
     swEmpty.style.display = hay ? 'none' : 'block';
     if (!hay) {
       swEmpty.innerHTML = (filtroTipo === 'timer')
-        ? 'Toca + para crear una cuenta regresiva'
-        : 'Toca + para tomar un tiempo';
+        ? '<div class="swEmptyBtn">+ NUEVO TEMPORIZADOR</div>'
+        : '<div class="swEmptyBtn">+ NUEVO CRONOMETRO</div>';
     }
   }
 
