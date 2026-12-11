@@ -1375,26 +1375,27 @@
   }
   .addBtn {
     display: inline-block;
-    width: 48%;
-    height: 56px;
-    line-height: 56px;
+    width: auto;
+    height: 44px;
+    line-height: 44px;
+    padding: 0 16px;
     text-align: center;
     color: #EDE9DF;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 15px;
-    letter-spacing: 2px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    padding: 0 6px;
+    padding: 0 16px;
     background: #141412;
     border: 1px solid #2A2A26;
     -webkit-border-radius: 10px;
     border-radius: 10px;
   }
   #swTitle { display: none; }
-  #addRow { margin-top: 0; }
+  #addRow { margin-top: 0; text-align: right; }
   #addSwBtn, #addTimerBtn {
     color: #EDE9DF;
     border: none;
@@ -1402,7 +1403,7 @@
     background: -webkit-linear-gradient(top, #D0452A 0%, #A8331E 100%);
 
   }
-  #addSwBtn { margin-right: 2%; }
+  #addSwBtn { margin-right: 8px; }
   #swEmpty {
     position: absolute;
     top: 148px;
@@ -1445,12 +1446,15 @@
     border-color: #2A2A26;
   }
   .swLabel {
-    display: table;
-    margin: 0 auto 12px auto;
-    min-width: 44px;
-    height: 44px;
-    line-height: 40px;
-    padding: 0 14px;
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    display: block;
+    margin: 0;
+    min-width: 40px;
+    height: 40px;
+    line-height: 36px;
+    padding: 0 12px;
     text-align: center;
     color: #8A8477;
     font-family: Helvetica, Arial, sans-serif;
