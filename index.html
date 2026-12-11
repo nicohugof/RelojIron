@@ -88,7 +88,7 @@
     top: 40px;
     left: 0;
     right: 0;
-    bottom: 56px;
+    bottom: 64px;
   }
   body.reloj-grande #topBar { display: none; }
   body.reloj-grande #views { top: 0; }
@@ -151,36 +151,39 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 56px;
+    height: 64px;
     display: table;
     width: 100%;
     table-layout: fixed;
     background: #0A0A09;
+    background: -webkit-linear-gradient(top, #121210 0%, #070706 100%);
     border-top: 1px solid #1E1D19;
+    -webkit-box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.55);
     z-index: 50;
   }
   .tab {
     display: table-cell;
     text-align: center;
     vertical-align: middle;
-    color: #7A7568;
+    color: #6E695C;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 12px;
-    letter-spacing: 1px;
-    background: #141412;
-    border-left: 1px solid #222;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+    background: transparent;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    padding: 0 2px;
+    padding: 0 4px;
     cursor: pointer;
+    -webkit-transition: color 0.25s ease;
   }
   .tab:first-child { border-left: none; }
   .tab.active {
     color: #EDE9DF;
-    background: #1E1D19;
+    background: rgba(194, 59, 34, 0.10);
     -webkit-box-shadow: inset 0 3px 0 #C23B22;
+    text-shadow: 0 0 12px rgba(194, 59, 34, 0.55);
   }
   #tabDashboard, #tabAlumnos, #tabPagos, #tabAsistente, #tabRemoto { display: none !important; }
 
