@@ -5088,8 +5088,15 @@
     aplicarFiltro();
   }
 
-  if (segSw) { segSw.addEventListener('click', function () { setFiltro('sw'); }, false); }
-  if (segTimer) { segTimer.addEventListener('click', function () { setFiltro('timer'); }, false); }
+  function tocaSeg(tipo) {
+    setFiltro(tipo);
+    if (visiblesDelFiltro().length === 0) {
+      if (tipo === 'timer') { addTimer(); } else { addStopwatch(); }
+    }
+  }
+
+  if (segSw) { segSw.addEventListener('click', function () { tocaSeg('sw'); }, false); }
+  if (segTimer) { segTimer.addEventListener('click', function () { tocaSeg('timer'); }, false); }
   if (addPlus) {
     addPlus.addEventListener('click', function () {
       if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
