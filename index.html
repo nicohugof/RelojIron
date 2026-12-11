@@ -4906,8 +4906,8 @@
     btns.className = 'swBtns';
 
     var startBtn = document.createElement('div');
-    startBtn.className = 'swBtn swPause';
-    startBtn.innerHTML = 'PAUSAR';
+    startBtn.className = 'swBtn swStart';
+    startBtn.innerHTML = 'INICIAR';
     btns.appendChild(startBtn);
 
     var resetBtn = document.createElement('div');
@@ -4928,7 +4928,7 @@
       type: type,
       totalMs: totalMs || 0,
       elapsedMs: 0,
-      running: true,
+      running: false,
       done: false,
       beeped: false,
       blinkTick: 0,
