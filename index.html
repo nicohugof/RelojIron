@@ -125,26 +125,24 @@
   }
   #brand {
     color: #C23B22;
-    font-family: "HelveticaNeue-CondensedBlack", "HelveticaNeue-CondensedBold", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
     font-size: 38px;
-    letter-spacing: 0.16em;
+    letter-spacing: 10px;
     margin-top: 30px;
     text-transform: uppercase;
-    -webkit-transform: skewX(-8deg);
-    transform: skewX(-8deg);
-    background: -webkit-linear-gradient(100deg, #7A1108 0%, #C23B22 22%, #E0703A 38%, #F7C976 47%, #FFF0CC 50%, #F7C976 53%, #E0703A 62%, #C23B22 78%, #7A1108 100%);
-    background: linear-gradient(100deg, #7A1108 0%, #C23B22 22%, #E0703A 38%, #F7C976 47%, #FFF0CC 50%, #F7C976 53%, #E0703A 62%, #C23B22 78%, #7A1108 100%);
-    background-size: 260% 100%;
-    -webkit-background-size: 260% 100%;
+    background: -webkit-linear-gradient(105deg, #8B2211 0%, #C23B22 38%, #FFD0C6 50%, #C23B22 62%, #8B2211 100%);
+    background: linear-gradient(105deg, #8B2211 0%, #C23B22 38%, #FFD0C6 50%, #C23B22 62%, #8B2211 100%);
+    background-size: 220% 100%;
+    -webkit-background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    -webkit-animation: ironcrossLogoSweep 5.5s linear infinite;
-    animation: ironcrossLogoSweep 5.5s linear infinite;
+    -webkit-animation: ironcrossLogoSweep 9s linear infinite;
+    animation: ironcrossLogoSweep 9s linear infinite;
   }
-  @-webkit-keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
-  @keyframes ironcrossLogoSweep { from { background-position: 120% 0; } to { background-position: -200% 0; } }
+  @-webkit-keyframes ironcrossLogoSweep { from { background-position: 100% 0; } to { background-position: -120% 0; } }
+  @keyframes ironcrossLogoSweep { from { background-position: 100% 0; } to { background-position: -120% 0; } }
   @media (prefers-reduced-motion: reduce) { #brand { -webkit-animation: none !important; animation: none !important; } }
 
   /* tab bar */
@@ -2527,9 +2525,12 @@
 
     clock.style.fontSize = nuevo + 'px';
     if (brand) {
+      var espaciado = Math.round(nuevo * 0.05);
       brand.style.fontSize = Math.round(nuevo * 0.20) + 'px';
-      brand.style.letterSpacing = Math.round(nuevo * 0.05) + 'px';
+      brand.style.letterSpacing = espaciado + 'px';
+      brand.style.textIndent = Math.round(espaciado / 2) + 'px';
       brand.style.marginTop = Math.round(nuevo * 0.08) + 'px';
+      brand.style.marginBottom = Math.round(nuevo * 0.10) + 'px';
     }
   }
 
