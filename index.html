@@ -1358,14 +1358,16 @@
     top: 0;
     left: 0;
     right: 0;
-    padding: 14px 20px;
+    padding: 16px 18px 14px 18px;
+    background: #0C0C0B;
+    border-bottom: 1px solid #1B1A16;
   }
   #swTitle {
-    color: #7A7568;
+    color: #6E695C;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 18px;
-    letter-spacing: 4px;
+    font-size: 12px;
+    letter-spacing: 3px;
   }
   #addRow {
     margin-top: 12px;
@@ -1373,37 +1375,42 @@
   .addBtn {
     display: inline-block;
     width: 48%;
-    height: 60px;
-    line-height: 60px;
+    height: 56px;
+    line-height: 56px;
     text-align: center;
     color: #EDE9DF;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 18px;
-    letter-spacing: 1px;
+    font-size: 15px;
+    letter-spacing: 2px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     padding: 0 6px;
+    background: #141412;
+    border: 1px solid #2A2A26;
+    -webkit-border-radius: 10px;
+    border-radius: 10px;
   }
-  #addSwBtn { background: #2E6B3E; margin-right: 2%; }
-  #addTimerBtn { background: #C29A22; }
+  #addSwBtn { border-left: 4px solid #2E6B3E; margin-right: 2%; }
+  #addTimerBtn { border-left: 4px solid #C29A22; }
   #swEmpty {
     position: absolute;
-    top: 148px; /* fallback; ajustado por JS segun alto real de #swHeader */
+    top: 148px;
     left: 0;
     right: 0;
     bottom: 0;
     text-align: center;
     color: #4A473F;
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 22px;
-    line-height: 1.4;
-    padding-top: 40px;
+    font-size: 20px;
+    line-height: 1.5;
+    letter-spacing: 0.5px;
+    padding-top: 60px;
   }
   #swList {
     position: absolute;
-    top: 148px; /* fallback; ajustado por JS segun alto real de #swHeader */
+    top: 148px;
     left: 0;
     right: 0;
     bottom: 0;
@@ -1414,39 +1421,31 @@
   }
   .swRow {
     position: absolute;
-    background: #141412;
-    border-top: 6px solid #2E6B3E;
-    padding: 12px 10px;
+    background: #131311;
+    background: -webkit-linear-gradient(top, #161614 0%, #0E0E0C 100%);
+    border: 1px solid #26241F;
+    -webkit-border-radius: 14px;
+    border-radius: 14px;
+    -webkit-box-shadow: inset 0 3px 0 #2E6B3E;
+    padding: 16px 12px;
     text-align: center;
     overflow: hidden;
   }
-  .swRow .swLabel {
-    color: #2E6B3E;
-    border-bottom-color: #2E6B3E;
-  }
-  .swRow .swTime {
-    color: #2E6B3E;
-  }
   .swRow.swTimer {
-    border-top-color: #C29A22;
-  }
-  .swRow.swTimer .swLabel {
-    color: #C29A22;
-    border-bottom-color: #C29A22;
-  }
-  .swRow.swTimer .swTime {
-    color: #C29A22;
+    border-color: #33301F;
+    -webkit-box-shadow: inset 0 3px 0 #C29A22;
   }
   .swLabel {
-    display: inline-block;
-    color: #7A7568;
+    display: block;
+    color: #8A8477;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 14px;
-    letter-spacing: 1px;
-    border-bottom: 1px dashed #4A473F;
-    padding-bottom: 2px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
   }
+  .swRow .swLabel { color: #9BBFA5; }
+  .swRow.swTimer .swLabel { color: #D8BE7C; }
   .swTime {
     display: inline-block;
     color: #EDE9DF;
@@ -1454,31 +1453,49 @@
     font-weight: bold;
     font-size: 56px;
     line-height: 1;
-    margin-top: 8px;
+    margin-top: 10px;
+    letter-spacing: 1px;
     white-space: nowrap;
   }
   .swBtns {
-    margin-top: 8px;
+    margin-top: 12px;
   }
   .swBtn {
     display: inline-block;
-    height: 40px;
-    padding: 0 10px;
-    margin: 2px;
+    height: 52px;
+    line-height: 52px;
+    padding: 0 12px;
+    margin: 3px;
     color: #EDE9DF;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 14px;
-    line-height: 40px;
+    font-size: 15px;
+    letter-spacing: 1px;
     text-align: center;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
   }
-  .swRow .swBtn:not(.swRemove) { min-width: 108px; height: 56px; line-height: 56px; font-size: 17px; }
-  .swTimer .swStart, .swTimer .swReset { min-width: 116px; }
-  .swRow .swRemove { position: absolute; top: 4px; right: 4px; z-index: 3; min-width: 48px; width: 48px; height: 44px; line-height: 44px; padding: 0; font-size: 22px; }
+  .swRow .swBtn:not(.swRemove) { min-width: 112px; }
+  .swTimer .swStart, .swTimer .swReset { min-width: 120px; }
+  .swRow .swRemove {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+    padding: 0;
+    font-size: 18px;
+    background: #2A1613;
+    color: #C23B22;
+    -webkit-border-radius: 22px;
+    border-radius: 22px;
+  }
   .swStart { background: #2E6B3E; }
   .swPause { background: #C29A22; }
-  .swReset { background: #2A2A26; }
-  .swRemove { background: #5A1E14; width: 40px; padding: 0; }
+  .swReset { background: #23221E; color: #B8B3A8; }
 
   /* selector de tiempo del temporizador (un toque, sin teclado) */
   #presetOverlay {
@@ -4557,6 +4574,14 @@
       el.style.height = tileH + 'px';
       el.style.left = (GRID_PAD + col * (tileW + GRID_GAP)) + 'px';
       el.style.top = (GRID_PAD + row * (tileH + GRID_GAP)) + 'px';
+
+      var lab = el.querySelector('.swLabel');
+      var tm = el.querySelector('.swTime');
+      var bt = el.querySelector('.swBtns');
+      var contenido = (lab ? lab.offsetHeight : 0) + (tm ? tm.offsetHeight : 0) + (bt ? bt.offsetHeight : 0) + 10;
+      var padTop = Math.floor((tileH - contenido) / 2);
+      if (padTop < 12) { padTop = 12; }
+      el.style.paddingTop = padTop + 'px';
     }
 
     var gridHeight = GRID_PAD * 2 + rows * tileH + (rows - 1) * GRID_GAP;
