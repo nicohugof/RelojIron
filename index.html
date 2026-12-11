@@ -215,7 +215,9 @@
     overflow: hidden;
     background: #111110;
   }
-  #rutinaWeekNav { display: table; width: 100%; table-layout: fixed; height: 40px; border-top: 1px solid #2A2A26; border-bottom: 1px solid #2A2A26; }
+  #rutinaWeekNav { display: table; width: 100%; table-layout: fixed; height: 46px; border-bottom: 1px solid #2A2A26; }
+  #rutinaJornadaCell { width: 150px; padding: 5px 6px; vertical-align: middle; border-left: 1px solid #2A2A26; }
+  #rutinaJornadaCell #rutinaJornadas { display: table; width: 100%; table-layout: fixed; height: 34px; border: 1px solid #2A2A26; -webkit-border-radius: 6px; border-radius: 6px; overflow: hidden; }
   #rutinaWeekNav > div { display: table-cell; vertical-align: middle; text-align: center; color: #B8B3A8; background: #141412; font-weight: bold; }
   #rutinaWeekLabel { font-size: 12px; letter-spacing: 1.5px; color: #EDE9DF; }
   #rutinaWeekPrev, #rutinaWeekNext { width: 48px; font-size: 22px; color: #C23B22 !important; }
@@ -253,8 +255,8 @@
   }
   .rutinaJornadaBtn {
     display: table-cell;
-    height: 52px;
-    line-height: 50px;
+    height: 34px;
+    line-height: 32px;
     text-align: center;
     vertical-align: middle;
     background: #141412;
@@ -262,8 +264,8 @@
     border: none;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 22px;
-    letter-spacing: 2px;
+    font-size: 14px;
+    letter-spacing: 1px;
     cursor: pointer;
   }
   .rutinaJornadaBtn.active {
@@ -2501,15 +2503,17 @@
       <div id="rutinaTitle">RUTINAS</div>
       <div id="rutinaDays"></div>
       <div id="rutinaTopCard">
-        <div id="rutinaJornadas" aria-label="Jornada de la rutina">
-          <div id="rutinaJornadaAM" class="rutinaJornadaBtn" aria-label="Jornada AM">AM</div>
-          <div id="rutinaJornadaPM" class="rutinaJornadaBtn" aria-label="Jornada PM">PM</div>
-        </div>
         <div id="rutinaWeekNav">
           <div id="rutinaWeekPrev" role="button" aria-label="Semana anterior">‹</div>
           <div id="rutinaWeekLabel">SEMANA ACTUAL</div>
           <div id="rutinaWeekNext" role="button" aria-label="Semana siguiente">›</div>
           <div id="rutinaCalendarOpen" role="button" aria-label="Abrir calendario">CAL</div>
+          <div id="rutinaJornadaCell">
+            <div id="rutinaJornadas" aria-label="Jornada de la rutina">
+              <div id="rutinaJornadaAM" class="rutinaJornadaBtn" aria-label="Jornada AM">AM</div>
+              <div id="rutinaJornadaPM" class="rutinaJornadaBtn" aria-label="Jornada PM">PM</div>
+            </div>
+          </div>
         </div>
         <div id="rutinaWeekDays"></div>
       </div>
