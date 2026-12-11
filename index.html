@@ -1395,46 +1395,47 @@
     border-radius: 10px;
   }
   #swTitle { display: none; }
-  #addRow { margin-top: 0; text-align: left; font-size: 0; }
-  .segTab {
-    position: relative;
-    display: inline-block;
-    width: 48%;
-    height: 56px;
-    line-height: 56px;
-    padding: 0 56px 0 16px;
-    margin-right: 2%;
-    text-align: left;
-    color: #B8B3A8;
-    font-family: Helvetica, Arial, sans-serif;
-    font-weight: bold;
-    font-size: 14px;
-    letter-spacing: 1.5px;
-    background: #171513;
+  #addRow {
+    margin-top: 0;
+    display: table;
+    width: 100%;
+    table-layout: fixed;
     border: 1px solid #2A2A26;
     -webkit-border-radius: 10px;
     border-radius: 10px;
     overflow: hidden;
+    background: #141412;
+  }
+  .segTab {
+    display: table-cell;
+    height: 52px;
+    vertical-align: middle;
+    text-align: center;
+    color: #8A8477;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    background: #141412;
   }
   .segTab.active {
     color: #EDE9DF;
     background: #C23B22;
     background: -webkit-linear-gradient(top, #D0452A 0%, #A8331E 100%);
-    border-color: #C23B22;
   }
   .segPlus {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 52px;
-    height: 56px;
-    line-height: 52px;
+    display: table-cell;
+    width: 64px;
+    height: 52px;
+    vertical-align: middle;
     text-align: center;
-    font-size: 26px;
-    font-weight: bold;
     color: #EDE9DF;
-    background: rgba(0, 0, 0, 0.22);
-    border-left: 1px solid rgba(255, 255, 255, 0.10);
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 24px;
+    line-height: 48px;
+    background: #1E1C19;
+    border-left: 1px solid #2A2A26;
   }
   #addSwBtn, #addTimerBtn {
     color: #EDE9DF;
@@ -2287,8 +2288,9 @@
     <div id="swHeader">
       <div id="swTitle"></div>
       <div id="addRow">
-        <div id="segSw" class="segTab active"><span class="segLabel">CRONOMETRO</span><span class="segPlus">+</span></div>
-        <div id="segTimer" class="segTab"><span class="segLabel">TEMPORIZADOR</span><span class="segPlus">+</span></div>
+        <div id="segSw" class="segTab active">CRONOMETRO</div>
+        <div id="segTimer" class="segTab">TEMPORIZADOR</div>
+        <div id="addPlus" class="segPlus">+</div>
       </div>
     </div>
     <div id="swEmpty">Toca CRONOMETRO para tomar un tiempo,<br>o TEMPORIZADOR para una cuenta regresiva</div>
@@ -5058,6 +5060,7 @@
 
   var segSw = document.getElementById('segSw');
   var segTimer = document.getElementById('segTimer');
+  var addPlus = document.getElementById('addPlus');
 
   function setFiltro(tipo) {
     filtroTipo = tipo;
@@ -5066,26 +5069,11 @@
     aplicarFiltro();
   }
 
-  function tocaSeg(tipo) {
-    var cambiar = (tipo !== filtroTipo) || (visiblesDelFiltro().length === 0);
-    setFiltro(tipo);
-    if (cambiar && visiblesDelFiltro().length === 0) {
-      if (tipo === 'timer') { addTimer(); } else { addStopwatch(); }
-    }
-  }
-
-  if (segSw) {
-    segSw.addEventListener('click', function (e) {
-      var t = e.target || e.srcElement;
-      if (t && t.className === 'segPlus') { setFiltro('sw'); addStopwatch(); return; }
-      tocaSeg('sw');
-    }, false);
-  }
-  if (segTimer) {
-    segTimer.addEventListener('click', function (e) {
-      var t = e.target || e.srcElement;
-      if (t && t.className === 'segPlus') { setFiltro('timer'); addTimer(); return; }
-      tocaSeg('timer');
+  if (segSw) { segSw.addEventListener('click', function () { setFiltro('sw'); }, false); }
+  if (segTimer) { segTimer.addEventListener('click', function () { setFiltro('timer'); }, false); }
+  if (addPlus) {
+    addPlus.addEventListener('click', function () {
+      if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
     }, false);
   }
 
