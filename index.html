@@ -2506,8 +2506,8 @@
     var vh = window.innerHeight || document.documentElement.clientHeight || 768;
     var altoUtil = vh - 40 - 56;
     if (altoUtil < 120) { altoUtil = vh - 96; }
-    var porAncho = vw / 4.75;
-    var porAlto = altoUtil / 3.2;
+    var porAncho = vw / 4.55;
+    var porAlto = altoUtil / 3.0;
     var nuevo = Math.floor(Math.min(porAncho, porAlto));
     if (nuevo < 40) { nuevo = 40; }
     clock.style.fontSize = nuevo + 'px';
