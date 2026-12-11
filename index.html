@@ -2643,6 +2643,10 @@
 </div>
 
 <script type="text/javascript">
+  window.onerror = function (msg, url, linea, col) {
+    try { alert('ERROR: ' + msg + ' (linea ' + linea + ')'); } catch (e) {}
+    return false;
+  };
 (function () {
 
   // Soporte para proxy reverso (/reloj/): reescribir llamadas relativas a la raíz
