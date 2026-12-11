@@ -1484,22 +1484,26 @@
     -webkit-border-radius: 8px;
     border-radius: 8px;
   }
-  .swRow .swBtn:not(.swRemove) { min-width: 112px; }
-  .swTimer .swStart, .swTimer .swReset { min-width: 120px; }
+  .swRow .swBtn:not(.swRemove) { min-width: 132px; height: 58px; line-height: 58px; font-size: 16px; }
+  .swTimer .swStart, .swTimer .swReset { min-width: 140px; }
   .swRow .swRemove {
-    min-width: 52px;
-    width: 52px;
-    height: 52px;
-    line-height: 52px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
     padding: 0;
-    font-size: 18px;
+    font-size: 15px;
     background: transparent;
-    border: 1px solid #2A2A26;
-    color: #C23B22;
+    border: none;
+    color: #5B564B;
   }
   .swStart { background: #C23B22; }
   .swPause { background: #C23B22; }
-  .swReset { background: #23221E; color: #B8B3A8; }
+  .swReset { background: #201E1A; color: #B8B3A8; }
 
   /* selector de tiempo del temporizador (un toque, sin teclado) */
   #presetOverlay {
@@ -2233,7 +2237,7 @@
         <div id="addTimerBtn" class="addBtn">TEMPORIZADOR</div>
       </div>
     </div>
-    <div id="swEmpty">Toca "+ CRONOMETRO" para tomar un tiempo,<br>o "+ TEMPORIZADOR" para una cuenta regresiva</div>
+    <div id="swEmpty">Toca CRONOMETRO para tomar un tiempo,<br>o TEMPORIZADOR para una cuenta regresiva</div>
     <div id="swList"><div id="swGrid"></div></div>
 
     <div id="presetOverlay" style="display:none;">
