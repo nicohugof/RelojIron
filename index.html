@@ -1621,6 +1621,34 @@
     letter-spacing: 2px;
     margin: 6px 0 10px 0;
   }
+  #presetRueda {
+    padding: 4px 0 12px 0;
+  }
+  .presetSelect {
+    display: inline-block;
+    width: 96px;
+    height: 52px;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 24px;
+    text-align: center;
+    background: #171412;
+    border: 1px solid #3A3730;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .presetUnidad {
+    display: inline-block;
+    margin: 0 14px 0 8px;
+    color: #8A8477;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
   .presetStepper {
     display: table;
     width: 100%;
@@ -2316,17 +2344,11 @@
         <div id="presetTitle">ELEGIR TIEMPO</div>
         <div id="presetGrid"></div>
         <div id="presetCustomTitle">PERSONALIZADO</div>
-        <div class="presetStepper">
-          <div class="presetStepperLabel">MIN</div>
-          <div id="presetMinMinus" class="presetStepBtn">−</div>
-          <div id="presetMinVal" class="presetStepVal">0</div>
-          <div id="presetMinPlus" class="presetStepBtn">+</div>
-        </div>
-        <div class="presetStepper">
-          <div class="presetStepperLabel">SEG</div>
-          <div id="presetSecMinus" class="presetStepBtn">−</div>
-          <div id="presetSecVal" class="presetStepVal">30</div>
-          <div id="presetSecPlus" class="presetStepBtn">+</div>
+        <div id="presetRueda">
+          <select id="presetMinSel" class="presetSelect"></select>
+          <span class="presetUnidad">min</span>
+          <select id="presetSecSel" class="presetSelect"></select>
+          <span class="presetUnidad">seg</span>
         </div>
         <div id="presetStartBtn">INICIAR</div>
         <div id="presetCancelBtn">CANCELAR</div>
@@ -5011,8 +5033,10 @@
   }
 
   function pintarCustom() {
-    presetMinVal.innerHTML = String(customMin);
-    presetSecVal.innerHTML = (customSec < 10 ? '0' : '') + customSec;
+    var minSel = document.getElementById('presetMinSel');
+    var secSel = document.getElementById('presetSecSel');
+    if (minSel) { minSel.value = String(customMin); }
+    if (secSel) { secSel.value = String(customSec); }
   }
 
   function crearTemporizador(seconds) {
@@ -5034,30 +5058,31 @@
     }
   })();
 
-  document.getElementById('presetMinMinus').addEventListener('click', function () {
-    if (customMin > 0) { customMin -= 1; }
-    pintarCustom();
-  }, false);
-  document.getElementById('presetMinPlus').addEventListener('click', function () {
-    if (customMin < 99) { customMin += 1; }
-    pintarCustom();
-  }, false);
-  document.getElementById('presetSecMinus').addEventListener('click', function () {
-    if (customSec > 0) {
-      customSec -= 1;
-    } else if (customMin > 0) {
-      customMin -= 1;
-      customSec = 59;
+  var presetMinSel = document.getElementById('presetMinSel');
+  var presetSecSel = document.getElementById('presetSecSel');
+
+  (function llenarRuedas() {
+    var i, o;
+    for (i = 0; i <= 99; i++) {
+      o = document.createElement('option');
+      o.value = String(i);
+      o.innerHTML = (i < 10 ? '0' : '') + i;
+      presetMinSel.appendChild(o);
     }
+    for (i = 0; i <= 59; i++) {
+      o = document.createElement('option');
+      o.value = String(i);
+      o.innerHTML = (i < 10 ? '0' : '') + i;
+      presetSecSel.appendChild(o);
+    }
+  })();
+
+  presetMinSel.addEventListener('change', function () {
+    customMin = parseInt(presetMinSel.value, 10) || 0;
     pintarCustom();
   }, false);
-  document.getElementById('presetSecPlus').addEventListener('click', function () {
-    if (customSec < 59) {
-      customSec += 1;
-    } else if (customMin < 99) {
-      customMin += 1;
-      customSec = 0;
-    }
+  presetSecSel.addEventListener('change', function () {
+    customSec = parseInt(presetSecSel.value, 10) || 0;
     pintarCustom();
   }, false);
 
