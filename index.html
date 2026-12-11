@@ -216,7 +216,7 @@
     background: #111110;
   }
   #rutinaWeekNav { display: table; width: 100%; table-layout: fixed; height: 46px; border-bottom: 1px solid #2A2A26; }
-  #rutinaJornadaCell { width: 150px; padding: 5px 6px; vertical-align: middle; border-left: 1px solid #2A2A26; }
+  #rutinaJornadaCell { display: table-cell; width: 132px; padding: 5px 6px; vertical-align: middle; border-left: 1px solid #2A2A26; }
   #rutinaJornadaCell #rutinaJornadas { display: table; width: 100%; table-layout: fixed; height: 34px; border: 1px solid #2A2A26; -webkit-border-radius: 6px; border-radius: 6px; overflow: hidden; }
   #rutinaWeekNav > div { display: table-cell; vertical-align: middle; text-align: center; color: #B8B3A8; background: #141412; font-weight: bold; }
   #rutinaWeekLabel { font-size: 12px; letter-spacing: 1.5px; color: #EDE9DF; }
@@ -2508,12 +2508,6 @@
           <div id="rutinaWeekLabel">SEMANA ACTUAL</div>
           <div id="rutinaWeekNext" role="button" aria-label="Semana siguiente">›</div>
           <div id="rutinaCalendarOpen" role="button" aria-label="Abrir calendario">▦</div>
-          <div id="rutinaJornadaCell">
-            <div id="rutinaJornadas" aria-label="Jornada de la rutina">
-              <div id="rutinaJornadaAM" class="rutinaJornadaBtn" aria-label="Jornada AM">AM</div>
-              <div id="rutinaJornadaPM" class="rutinaJornadaBtn" aria-label="Jornada PM">PM</div>
-            </div>
-          </div>
         </div>
         <div id="rutinaWeekDays"></div>
       </div>
@@ -2531,6 +2525,12 @@
       <div id="rutinaSubBarInner">
         <div id="rutinaSubDia" class="rutinaSub active">RUTINA</div>
         <div id="rutinaSubCalc" class="rutinaSub">CALCULADORA</div>
+        <div id="rutinaJornadaCell">
+          <div id="rutinaJornadas" aria-label="Jornada de la rutina">
+            <div id="rutinaJornadaAM" class="rutinaJornadaBtn" aria-label="Jornada AM">AM</div>
+            <div id="rutinaJornadaPM" class="rutinaJornadaBtn" aria-label="Jornada PM">PM</div>
+          </div>
+        </div>
       </div>
     </div>
     <div id="rutinaBody">
