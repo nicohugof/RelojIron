@@ -1575,7 +1575,7 @@
   /* selector de tiempo del temporizador (un toque, sin teclado) */
   #presetOverlay {
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
+    top: 86px; left: 0; right: 0; bottom: 0;
     background: rgba(0,0,0,0.85);
     z-index: 20;
   }
@@ -5202,6 +5202,8 @@
   }
 
   function tocaSeg(tipo) {
+    var ov = document.getElementById('presetOverlay');
+    if (ov) { ov.style.display = 'none'; }
     setFiltro(tipo);
     if (visiblesDelFiltro().length === 0) {
       if (tipo === 'timer') { addTimer(); } else { addStopwatch(); }
