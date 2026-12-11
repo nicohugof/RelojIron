@@ -2482,6 +2482,7 @@
   /* ---------- reloj ---------- */
   var clock = document.getElementById('clock');
   var topClock = document.getElementById('topClock');
+  var brand = document.getElementById('brand');
 
   function tick() {
     var d = new Date();
@@ -2494,17 +2495,27 @@
     if (topClock) {
       topClock.innerHTML = h + ':' + m + ':' + s;
     }
+    if (clock && !clock.style.fontSize && typeof fitClock === 'function') {
+      fitClock();
+    }
   }
 
   function fitClock() {
     if (!clock) { return; }
-    clock.style.fontSize = '100px';
-    var w = clock.offsetWidth;
-    if (!w) { return; }
-    var target = window.innerWidth * 0.92;
-    var newSize = Math.floor(100 * target / w);
-    if (newSize < 40) { newSize = 40; }
-    clock.style.fontSize = newSize + 'px';
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    var altoUtil = vh - 40 - 56;
+    if (altoUtil < 120) { altoUtil = vh - 96; }
+    var porAncho = vw / 4.75;
+    var porAlto = altoUtil / 3.2;
+    var nuevo = Math.floor(Math.min(porAncho, porAlto));
+    if (nuevo < 40) { nuevo = 40; }
+    clock.style.fontSize = nuevo + 'px';
+    if (brand) {
+      brand.style.fontSize = Math.round(nuevo * 0.40) + 'px';
+      brand.style.letterSpacing = Math.round(nuevo * 0.10) + 'px';
+      brand.style.marginTop = Math.round(nuevo * 0.18) + 'px';
+    }
   }
 
   tick();
@@ -2643,6 +2654,8 @@
     if (clockView) { clockView.style.display = 'table'; }
     if (tabClock) { tabClock.className = 'tab active'; }
     fitClock();
+    setTimeout(fitClock, 250);
+    setTimeout(fitClock, 1000);
   }
 
   function toggleClockView() {
@@ -6231,8 +6244,8 @@
   }
   cargarPersonalizados();
 
-  // Carga inicial del profesor: RUTINA, tras inicializar sus controles.
-  showRutina();
+  // Carga inicial: RELOJ a pantalla completa, como en el celular.
+  showClock();
 
 })();
 </script>
