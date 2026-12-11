@@ -1445,9 +1445,11 @@
   .swLabel {
     display: block;
     margin: 0 auto 12px auto;
-    width: 44px;
+    width: auto;
+    min-width: 44px;
     height: 44px;
     line-height: 40px;
+    padding: 0 14px;
     text-align: center;
     color: #8A8477;
     font-family: Helvetica, Arial, sans-serif;
@@ -4807,6 +4809,19 @@
     label.innerHTML = String(id);
     row.appendChild(label);
 
+    label.addEventListener('click', function () {
+      var actual = label.getAttribute('data-nombre') || '';
+      var nombre = prompt('Nombre del cronometro (vacio deja el numero):', actual);
+      if (nombre === null) { return; }
+      nombre = nombre.replace(/^\s+|\s+$/g, '');
+      if (nombre) {
+        label.setAttribute('data-nombre', nombre);
+      } else {
+        label.removeAttribute('data-nombre');
+      }
+      renumerarCronometros();
+    }, false);
+
     var timeEl = document.createElement('div');
     timeEl.className = 'swTime';
     timeEl.innerHTML = '00:00.0';
@@ -4865,10 +4880,17 @@
     for (var i = 0; i < stopwatches.length; i++) {
       var sw = stopwatches[i];
       if (!sw.labelEl) { continue; }
-      var color = PALETA_NUMEROS[i % PALETA_NUMEROS.length];
-      sw.labelEl.innerHTML = String(i + 1);
-      sw.labelEl.style.color = color;
-      sw.labelEl.style.borderColor = color;
+      var nombre = sw.labelEl.getAttribute('data-nombre');
+      if (nombre) {
+        sw.labelEl.innerHTML = nombre;
+        sw.labelEl.style.color = '#EDE9DF';
+        sw.labelEl.style.borderColor = '#3A3730';
+      } else {
+        var color = PALETA_NUMEROS[i % PALETA_NUMEROS.length];
+        sw.labelEl.innerHTML = String(i + 1);
+        sw.labelEl.style.color = color;
+        sw.labelEl.style.borderColor = color;
+      }
     }
   }
 
