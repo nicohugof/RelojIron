@@ -1363,6 +1363,7 @@
     padding: 16px 18px 14px 18px;
     background: #0C0C0B;
     border-bottom: 1px solid #1B1A16;
+    z-index: 6;
   }
   #swTitle {
     color: #6E695C;
@@ -1421,6 +1422,7 @@
   }
   #swList {
     position: absolute;
+    z-index: 1;
     top: 148px;
     left: 0;
     right: 0;
@@ -1446,15 +1448,20 @@
     border-color: #2A2A26;
   }
   .swLabel {
-    display: block;
+    display: inline-block;
+    min-width: 44px;
+    height: 44px;
+    line-height: 40px;
+    text-align: center;
     color: #8A8477;
     font-family: Helvetica, Arial, sans-serif;
     font-weight: bold;
-    font-size: 12px;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    font-size: 20px;
+    letter-spacing: 0;
+    border: 2px solid currentColor;
+    -webkit-border-radius: 22px;
+    border-radius: 22px;
   }
-  .swRow .swLabel { color: #8A8477; }
   .swTime {
     display: inline-block;
     color: #EDE9DF;
@@ -1491,15 +1498,17 @@
     top: 10px;
     right: 10px;
     z-index: 3;
-    min-width: 36px;
-    width: 36px;
-    height: 36px;
-    line-height: 36px;
+    min-width: 40px;
+    width: 40px;
+    height: 40px;
+    line-height: 38px;
     padding: 0;
-    font-size: 15px;
-    background: transparent;
-    border: none;
-    color: #5B564B;
+    font-size: 17px;
+    background: #1E1C19;
+    border: 1px solid #3A3730;
+    color: #C23B22;
+    -webkit-border-radius: 20px;
+    border-radius: 20px;
   }
   .swStart { background: #C23B22; }
   .swPause { background: #C23B22; }
@@ -4786,6 +4795,7 @@
       if (stopwatches[i].id === sw.id) { idx = i; break; }
     }
     if (idx > -1) { stopwatches.splice(idx, 1); }
+    if (typeof renumerarCronometros === 'function') { renumerarCronometros(); }
     swGrid.removeChild(sw.rowEl);
     updateEmptyState();
     reflowGrid();
@@ -4798,16 +4808,8 @@
 
     var label = document.createElement('div');
     label.className = 'swLabel';
-    label.innerHTML = (type === 'timer' ? 'TEMPORIZADOR ' : 'CRONOMETRO ') + id;
+    label.innerHTML = String(id);
     row.appendChild(label);
-
-    label.addEventListener('click', function () {
-      var name = prompt('Nombre:', '');
-      if (name !== null) {
-        name = name.replace(/^\s+|\s+$/g, '');
-        if (name.length) { label.textContent = name; }
-      }
-    }, false);
 
     var timeEl = document.createElement('div');
     timeEl.className = 'swTime';
@@ -4847,9 +4849,11 @@
       startTs: Date.now(),
       rowEl: row,
       timeEl: timeEl,
+      labelEl: label,
       startBtn: startBtn
     };
     stopwatches.push(sw);
+    renumerarCronometros();
 
     startBtn.addEventListener('click', function () { toggleRun(sw); }, false);
     resetBtn.addEventListener('click', function () { resetRow(sw); }, false);
@@ -4857,6 +4861,19 @@
 
     updateEmptyState();
     reflowGrid();
+  }
+
+  var PALETA_NUMEROS = ['#C23B22', '#C29A22', '#3E8E5A', '#3C82C2', '#9A5AC2'];
+
+  function renumerarCronometros() {
+    for (var i = 0; i < stopwatches.length; i++) {
+      var sw = stopwatches[i];
+      if (!sw.labelEl) { continue; }
+      var color = PALETA_NUMEROS[i % PALETA_NUMEROS.length];
+      sw.labelEl.innerHTML = String(i + 1);
+      sw.labelEl.style.color = color;
+      sw.labelEl.style.borderColor = color;
+    }
   }
 
   function addStopwatch() {
