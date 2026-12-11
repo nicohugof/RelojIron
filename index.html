@@ -1395,7 +1395,44 @@
     border-radius: 10px;
   }
   #swTitle { display: none; }
-  #addRow { margin-top: 0; text-align: right; }
+  #addRow { margin-top: 0; text-align: left; }
+  .seg {
+    display: inline-block;
+    height: 44px;
+    line-height: 44px;
+    padding: 0 14px;
+    margin-right: 6px;
+    color: #8A8477;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    background: #121210;
+    border: 1px solid #2A2A26;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+  }
+  .seg.active {
+    color: #EDE9DF;
+    background: #C23B22;
+    background: -webkit-linear-gradient(top, #D0452A 0%, #A8331E 100%);
+    border-color: #C23B22;
+  }
+  .addPlus {
+    float: right;
+    width: 44px;
+    height: 44px;
+    line-height: 40px;
+    text-align: center;
+    color: #EDE9DF;
+    font-family: Helvetica, Arial, sans-serif;
+    font-weight: bold;
+    font-size: 26px;
+    background: #1E1C19;
+    border: 1px solid #3A3730;
+    -webkit-border-radius: 8px;
+    border-radius: 8px;
+  }
   #addSwBtn, #addTimerBtn {
     color: #EDE9DF;
     border: none;
@@ -2247,8 +2284,9 @@
     <div id="swHeader">
       <div id="swTitle"></div>
       <div id="addRow">
-        <div id="addSwBtn" class="addBtn">+ CRONOMETRO</div>
-        <div id="addTimerBtn" class="addBtn">+ TEMPORIZADOR</div>
+        <div id="segSw" class="seg active">CRONOMETRO</div>
+        <div id="segTimer" class="seg">TEMPORIZADOR</div>
+        <div id="addPlus" class="addPlus">+</div>
       </div>
     </div>
     <div id="swEmpty">Toca CRONOMETRO para tomar un tiempo,<br>o TEMPORIZADOR para una cuenta regresiva</div>
@@ -4580,12 +4618,32 @@
     return { cols: bestCols, rows: Math.ceil(count / bestCols) };
   }
 
+  var filtroTipo = 'sw';
+
+  function visiblesDelFiltro() {
+    var lista = [];
+    for (var i = 0; i < stopwatches.length; i++) {
+      if (stopwatches[i].type === filtroTipo) { lista.push(stopwatches[i]); }
+    }
+    return lista;
+  }
+
+  function aplicarFiltro() {
+    for (var i = 0; i < stopwatches.length; i++) {
+      var el = stopwatches[i].rowEl;
+      if (el) { el.style.display = (stopwatches[i].type === filtroTipo) ? 'block' : 'none'; }
+    }
+    updateEmptyState();
+    reflowGrid();
+  }
+
   function reflowGrid() {
     var containerW = swList.clientWidth;
     var containerH = swList.clientHeight;
     if (!containerW || !containerH) { return; }
 
-    var grid = computeGrid(stopwatches.length, containerW, containerH);
+    var visibles = visiblesDelFiltro();
+    var grid = computeGrid(visibles.length, containerW, containerH);
     var cols = grid.cols;
     var rows = grid.rows;
 
@@ -4594,10 +4652,10 @@
 
     fitSwTimeSize(tileW, tileH);
 
-    for (var i = 0; i < stopwatches.length; i++) {
-      var col = i % cols;
-      var row = Math.floor(i / cols);
-      var el = stopwatches[i].rowEl;
+    for (var v = 0; v < visibles.length; v++) {
+      var col = v % cols;
+      var row = Math.floor(v / cols);
+      var el = visibles[v].rowEl;
       el.style.width = tileW + 'px';
       el.style.height = tileH + 'px';
       el.style.left = (GRID_PAD + col * (tileW + GRID_GAP)) + 'px';
@@ -4627,7 +4685,13 @@
   }
 
   function updateEmptyState() {
-    swEmpty.style.display = stopwatches.length ? 'none' : 'block';
+    var hay = visiblesDelFiltro().length > 0;
+    swEmpty.style.display = hay ? 'none' : 'block';
+    if (!hay) {
+      swEmpty.innerHTML = (filtroTipo === 'timer')
+        ? 'Toca + para crear una cuenta regresiva'
+        : 'Toca + para tomar un tiempo';
+    }
   }
 
   function getElapsed(sw) {
@@ -4990,8 +5054,24 @@
     presetOverlay.style.display = 'block';
   }
 
-  addSwBtn.addEventListener('click', addStopwatch, false);
-  addTimerBtn.addEventListener('click', addTimer, false);
+  var segSw = document.getElementById('segSw');
+  var segTimer = document.getElementById('segTimer');
+  var addPlus = document.getElementById('addPlus');
+
+  function setFiltro(tipo) {
+    filtroTipo = tipo;
+    segSw.className = (tipo === 'sw') ? 'seg active' : 'seg';
+    segTimer.className = (tipo === 'timer') ? 'seg active' : 'seg';
+    aplicarFiltro();
+  }
+
+  if (segSw) { segSw.addEventListener('click', function () { setFiltro('sw'); }, false); }
+  if (segTimer) { segTimer.addEventListener('click', function () { setFiltro('timer'); }, false); }
+  if (addPlus) {
+    addPlus.addEventListener('click', function () {
+      if (filtroTipo === 'timer') { addTimer(); } else { addStopwatch(); }
+    }, false);
+  }
 
   setInterval(function () {
     for (var i = 0; i < stopwatches.length; i++) {
