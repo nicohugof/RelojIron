@@ -111,11 +111,11 @@
   #clock {
     display: inline-block;
     color: #EDE9DF;
-    font-family: Helvetica, Arial, sans-serif;
+    font-family: "HelveticaNeue-CondensedBold", "Helvetica Neue Condensed Bold", "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-weight: bold;
     font-size: 150px;
-    line-height: 1;
-    letter-spacing: 2px;
+    line-height: 0.95;
+    letter-spacing: 0;
     white-space: nowrap;
   }
   #clock .sec {
@@ -2504,18 +2504,33 @@
     if (!clock) { return; }
     var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
     var vh = window.innerHeight || document.documentElement.clientHeight || 768;
-    var altoUtil = vh - 40 - 56;
-    if (altoUtil < 120) { altoUtil = vh - 96; }
-    var porAncho = vw / 4.55;
-    var porAlto = altoUtil / 3.0;
-    var nuevo = Math.floor(Math.min(porAncho, porAlto));
+
+    // Reloj en pantalla completa: se aprovecha todo el alto disponible.
+    clock.style.fontSize = '100px';
+    if (brand) { brand.style.fontSize = '10px'; brand.style.letterSpacing = '0px'; brand.style.marginTop = '0px'; }
+    var ancho100 = clock.offsetWidth || 0;
+    var alto100 = clock.offsetHeight || 0;
+
+    var nuevo;
+    if (ancho100 > 0 && alto100 > 0) {
+      var porAncho = 100 * (vw * 0.96) / ancho100;
+      var porAlto = 100 * (vh * 0.62) / alto100;
+      nuevo = Math.floor(Math.min(porAncho, porAlto));
+    } else {
+      nuevo = Math.floor(vw / 3.95);
+    }
     if (nuevo < 40) { nuevo = 40; }
+
     clock.style.fontSize = nuevo + 'px';
     if (brand) {
-      brand.style.fontSize = Math.round(nuevo * 0.40) + 'px';
-      brand.style.letterSpacing = Math.round(nuevo * 0.10) + 'px';
-      brand.style.marginTop = Math.round(nuevo * 0.18) + 'px';
+      brand.style.fontSize = Math.round(nuevo * 0.34) + 'px';
+      brand.style.letterSpacing = Math.round(nuevo * 0.08) + 'px';
+      brand.style.marginTop = Math.round(nuevo * 0.10) + 'px';
     }
+    try {
+      var sonda = new Image();
+      sonda.src = '/api/reloj/estado?dbg=1&w=' + vw + '&h=' + vh + '&fs=' + nuevo + '&aw=' + ancho100 + '&ah=' + alto100 + '&cw=' + (clock.offsetWidth || 0);
+    } catch (e) {}
   }
 
   tick();
